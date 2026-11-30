@@ -35,6 +35,7 @@ public class TeleOpMeetOne extends LinearOpMode {
     private double minVelocity = TELE_CLOSE_MIN_LAUNCH;
     private boolean manualPowerOverride = true;
     private double autoLaunchPower = LaunchPower;
+    private boolean flowerArm = false;
 
 
     private int burstShotsRemaining = 0;
@@ -191,22 +192,32 @@ public class TeleOpMeetOne extends LinearOpMode {
                 }
             }
 
-            drivetrain.setMotorPower(leftFrontPower * powerMultiplier, rightFrontPower * powerMultiplier, leftBackPower * powerMultiplier, rightBackPower * powerMultiplier);
 
+            if (gamepad1.xWasPressed()) {
+                launcherSubsystemRookieBot.flowerLeftDown(flowerArm ? FlowerLeftUp:FlowerLeftDown);
+                launcherSubsystemRookieBot.flowerRightDown(flowerArm ?FlowerRightUp:FlowerRightDown);
+                   flowerArm = !flowerArm;
+            }
+
+            drivetrain.setMotorPower(leftFrontPower * powerMultiplier, rightFrontPower * powerMultiplier, leftBackPower * powerMultiplier, rightBackPower * powerMultiplier);
 
             if (gamepad1.right_trigger > 0) {
                 launcherSubsystemRookieBot.setIntakeVelocity(INTAKE_TARGET_VELOCITY);
+                launcherSubsystemRookieBot.setTransferVelocity(TRANSFER_VELOCITY);
             } else if (gamepad1.left_trigger > 0) {
                 launcherSubsystemRookieBot.setIntakeVelocity(OUTTAKE_TARGET_VELOCITY);
+            } else if (gamepad2.x) {
+                launcherSubsystemRookieBot.setIntakeVelocity(0);
+                launcherSubsystemRookieBot.setTransferVelocity(TRANSFER_VELOCITY);
             } else {
                 launcherSubsystemRookieBot.setIntakeVelocity(0);
+                launcherSubsystemRookieBot.setTransferVelocity(0);
             }
 
             //---------------------------------------GAMEPAD-2-----------------------
 
             if (gamepad2.x) {
                 launcherSubsystemRookieBot.hatchOpen();
-               // launcherSubsystemRookieBot.setTransferVelocity(TRANSFER_VELOCITY);
             } else {
                 launcherSubsystemRookieBot.hatchClosed();
             }

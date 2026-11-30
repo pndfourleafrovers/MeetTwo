@@ -35,7 +35,7 @@ import org.firstinspires.ftc.teamcode.subsystems.GoBildaPinpointDriver;
  * - START: Save current position as reference
  * - BACK: Return to saved reference position
  */
-@Disabled
+
 @TeleOp(name="Enhanced Odometry Diagnostic", group="Test")
 public class odometry_diagnostic extends OpMode {
 

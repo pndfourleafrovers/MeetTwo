@@ -32,7 +32,7 @@ public class LauncherSubsystemRookieBot {
         FlowerLeft = hardwareMap.get(Servo.class, "Left_flower_servo");
         FlowerRight = hardwareMap.get(Servo.class, "Right_flower_servo");
 
-        launcher.setDirection(DcMotorEx.Direction.FORWARD);
+        launcher.setDirection(DcMotorEx.Direction.REVERSE);
         launchAsst.setDirection(DcMotorEx.Direction.REVERSE);
         intake.setDirection(DcMotor.Direction.FORWARD);
 
@@ -76,18 +76,30 @@ public class LauncherSubsystemRookieBot {
 
     public void hatchClosed() {
         Hatch.setPosition(hatchClosed);
-        //launchAsst.setVelocity(0);
     }
 
+    public void flowerRightUp(double FlowerRightUp) {
+        FlowerRight.setPosition(FlowerRightUp);
+    }
+
+    public void flowerRightDown(double FlowerRightDown) {
+        FlowerRight.setPosition(FlowerRightDown);
+    }
+
+    public void flowerLeftUp(double FlowerLeftUp) {
+        FlowerLeft.setPosition(FlowerLeftUp);
+    }
+
+    public void flowerLeftDown(double FlowerLeftDown) {
+        FlowerLeft.setPosition(FlowerLeftDown);
+    }
     public void setIntakeVelocity(double velocity) {
         intake.setVelocity(velocity);
-        launchAsst.setVelocity(velocity);
     }
 
     public void setTransferVelocity(double velocity) {
         launchAsst.setVelocity(velocity);
     }
-
 
     public double getIntakeVelocity() {
         return intake.getVelocity();

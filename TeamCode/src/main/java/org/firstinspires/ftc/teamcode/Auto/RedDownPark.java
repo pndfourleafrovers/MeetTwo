@@ -19,10 +19,6 @@ import com.bylazar.field.FieldManager;
 import com.bylazar.field.PanelsField;
 import com.bylazar.field.Style;
 
-
-
-
-
 @Autonomous(name="Down Park", group="Red")
 
 public class RedDownPark extends OpMode {
@@ -117,7 +113,6 @@ public class RedDownPark extends OpMode {
     }
 
 
-
     @Override
     public void loop(){
         pinpoint.update();
@@ -127,7 +122,6 @@ public class RedDownPark extends OpMode {
         double curX = pinpoint.getPosX(DistanceUnit.MM);
         double curY = pinpoint.getPosY(DistanceUnit.MM);
         double curH = pinpoint.getPosition().getHeading(AngleUnit.RADIANS);
-
 
 
         //-------------------------------SHOOTING------------------------

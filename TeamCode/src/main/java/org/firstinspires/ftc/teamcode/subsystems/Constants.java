@@ -10,7 +10,7 @@ public class Constants {
     public static double aimDeadband = 1;
     public static double aimMinPower = 0.12;
 
-    public static double X_POD_OFFSET = 1.25; //inches
+    public static double X_POD_OFFSET = 1.73; //inches was 1.25
     public static double Y_POD_OFFSET = -7; //inches
 
     public static double waitTime = 3.5;
@@ -35,16 +35,16 @@ public static double turretAimKP = 0.00065;
     public static double LAUNCHER_TARGET_VELOCITY = 1700;
     public static double LAUNCHER_MIN_VELOCITY = 1680;
 
-    public static double FAR_LAUNCH_POWER = 1800;
-    public static double FAR_MIN_VELOCITY = 1789; //MAKE THIS 20rpm LESS THAN ABOVE
-    public static double CLOSE_LAUNCH_POWER = 1370;
+    public static double FAR_LAUNCH_POWER = 1720;//was 1800
+    public static double FAR_MIN_VELOCITY = 1700; //MAKE THIS 20rpm LESS THAN ABOVE
+    public static double CLOSE_LAUNCH_POWER = 1370;//was 1370
     public static double CLOSE_MIN_VELOCITY = 1350;
 
-    public static double MID_LAUNCH_POWER = 1750;
-    public static double MID_MIN_VELOCITY = 1730; //MAKE THIS 20rpm LESS THAN ABOVE
+    public static double MID_LAUNCH_POWER =1625;//was 1700
+    public static double MID_MIN_VELOCITY = 1605; //MAKE THIS 20rpm LESS THAN ABOVE
 
-    public static double TELE_CLOSE_LAUNCH = 1700;
-    public static double TELE_CLOSE_MIN_LAUNCH = 1680;// MAKE THIS 20rpm LESS THAN ABOVE
+    public static double TELE_CLOSE_LAUNCH = 1580;//was 1650
+    public static double TELE_CLOSE_MIN_LAUNCH = 1560;// MAKE THIS 20rpm LESS THAN ABOVE
 
     public static double MAX_LAUNCH_POWER = 2000;
 
@@ -52,10 +52,10 @@ public static double turretAimKP = 0.00065;
     public static double nearestBase = 3.0;
     public static double farthestBase = 9.75;
 
-    public static double LaunchPower = 1640;
+    public static double LaunchPower = 1700;
     public static double TICKS_PER_REV = 28;
 
-    public static double INTAKE_TARGET_VELOCITY = 2100;
+    public static double INTAKE_TARGET_VELOCITY = 2000;
 
     public static double TRANSFER_VELOCITY = 1400;
 
@@ -78,19 +78,24 @@ public static double turretAimKP = 0.00065;
     public static double STRAFE_P = 0.0015; //
     public static double STRAFE_D = 0.0001; //
 
-    public static double TURN_P = 0.1; //applies power based on distance
-    public static double TURN_D = 0.00023;
+    public static double TURN_P = 0.001; //we changed it from 0.1 don't ask why it was that high, we don't know either applies power based on distance
+    public static double TURN_D = 0.00023; //
 
     public static double redBearingOffset = 0.0;
     public static double blueBearingOffset = -2.5;
 
-    public static double launchP = 140;
+    public static double launchP = 180;
     public static double launchI = 0;
     public static double launchD = 0;
     public static double launchF = 15;
 
-    public static double hatchOpen = 0.17;
+    public static double hatchOpen = 0.145;
     public static double hatchClosed = 0.0;
+
+    public static double FlowerLeftUp = 0.41;
+    public static double FlowerRightUp = 0.16;
+    public static double FlowerLeftDown = 0.16;
+    public static double FlowerRightDown = 0.59;
 
     public static double liftUpLeft = 0.0;
     public static double liftDownLeft = 0.15;
@@ -131,7 +136,7 @@ public static double turretAimKP = 0.00065;
     // UP
     public static double RED_UP_START_X = 0;
     public static double RED_UP_START_Y = 400;
-    public static double RED_UP_START_H = 180;
+    public static double RED_UP_START_H = 0;
 
     public static double RED_UP_SHOOT_X = 0;
     public static double RED_UP_SHOOT_Y = -403;
@@ -155,7 +160,7 @@ public static double turretAimKP = 0.00065;
 
     public static double RED_UP_PARK_X = 2146;
     public static double RED_UP_PARK_Y = 1443;
-    public static double RED_UP_PARK_H = 180;
+    public static double RED_UP_PARK_H = 0;
 
     //DOWN
     public static double RED_DOWN_START_X = 3197;
