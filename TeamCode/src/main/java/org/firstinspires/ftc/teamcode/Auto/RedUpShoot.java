@@ -16,7 +16,7 @@ import org.firstinspires.ftc.teamcode.subsystems.LauncherSubsystemRookieBot;
 import org.firstinspires.ftc.teamcode.subsystems.PinpointDrive;
 import org.firstinspires.ftc.teamcode.subsystems.PoseStorage;
 
-@Autonomous(name="Up Shoot", group="Red")
+@Autonomous(name="Up Garden", group="Red")
 
 public class RedUpShoot extends OpMode {
 
@@ -44,6 +44,7 @@ public class RedUpShoot extends OpMode {
         SHOOT_ALIGN_DOWN,
         SHOOT,
         SHOT_COUNT,
+        CLOSE_HATCH,
         BACKUP,
         STRAFE,
         GARDEN,
@@ -56,6 +57,8 @@ public class RedUpShoot extends OpMode {
     private AutoState returnState;
 
     private AutoState shootState;
+    private AutoState midpointState;
+
     //private static final FieldManager panelsField = PanelsField.INSTANCE.getField();
     private void checkStuck(AutoState nextState){
         if(stuckTimer.seconds() > 0.5){
@@ -87,12 +90,16 @@ public class RedUpShoot extends OpMode {
         pinpoint.setPosition(new Pose2D(DistanceUnit.MM, RED_UP_START_X, RED_UP_START_Y, AngleUnit.DEGREES, RED_UP_START_H));
         pinpoint.update();
 
+
+
         autoState = AutoState.POWER_UP;
         returnState = AutoState.SHOOT;
         shootState = AutoState.STRAFE;
 
         launcherSubsystem = new LauncherSubsystemRookieBot(hardwareMap);
 
+        launcherSubsystem.flowerLeftUp(FlowerLeftUp);
+        launcherSubsystem.flowerRightUp(FlowerRightUp);
     }
 
     @Override
@@ -139,9 +146,11 @@ public class RedUpShoot extends OpMode {
         switch (autoState) {
             case POWER_UP:
                 launcherSubsystem.setLauncherVelocity(LAUNCHER_TARGET_VELOCITY);
-               shotsToFire = 2;
+               shotsToFire = 1;
                launchTimer.reset();
-              autoState = AutoState.WAIT;
+               midpointState = AutoState.SHOOT_ALIGN_DOWN;
+               shootState = AutoState.STRAFE;
+              autoState = AutoState.SHOOT;
                 break;
 
             case SHOOT_ALIGN_UP:
@@ -159,22 +168,33 @@ public class RedUpShoot extends OpMode {
                     // launcherSubsystem.setLauncherVelocity(LAUNCHER_TARGET_VELOCITY);
                     //launcherSubsystem.setIntakeVelocity(INTAKE_TARGET_VELOCITY);
                     waitTimer.reset();
-                    shotsToFire = 2;
-                    returnState = AutoState.SHOOT;
-                    shootState = AutoState.PARK;
-                    autoState = AutoState.WAIT;
+                    shotsToFire = 1;
+                    launchTimer.reset();
+                    midpointState = AutoState.PARK;
+                    shootState = AutoState.MIDPOINT;
+                    autoState = AutoState.SHOOT;
                 }
                 break;
 
             case SHOOT:
                 if(launcherSubsystem.isLauncherReady() && launchTimer.seconds() > TIME_BETWEEN_SHOTS){
-                    feederTimer.reset();
-                    autoState = AutoState.SHOT_COUNT;
+                    launcherSubsystem.setTransferVelocity(TRANSFER_VELOCITY);
+                    launcherSubsystem.hatchOpen();
+                    //feederTimer.reset();
+                    returnState = AutoState.CLOSE_HATCH;
+                    autoState = AutoState.WAIT;
                 }
+                break;
+
+            case CLOSE_HATCH:
+                launcherSubsystem.hatchClosed();
+                launcherSubsystem.setTransferVelocity(0);
+                autoState = shootState;
                 break;
 
             case SHOT_COUNT:
                 if(feederTimer.seconds() > LIFT_TIME){
+                    launcherSubsystem.hatchClosed();
                     shotsToFire--;
 
                     if (shotsToFire > 0) {
@@ -182,7 +202,7 @@ public class RedUpShoot extends OpMode {
                         autoState = AutoState.SHOOT;
                     } else {
                         autoDrive.stop();
-                        launcherSubsystem.setIntakeVelocity(0);
+                        launcherSubsystem.setTransferVelocity(0);
                         autoState = shootState;
                     }
                 }
@@ -200,27 +220,29 @@ public class RedUpShoot extends OpMode {
                 if (autoDrive.runToPosition(curX, curY, curH, RED_UP_STRAFE_X, RED_UP_STRAFE_Y, RED_UP_STRAFE_H, driveSpeed, rotateSpeed)) {
                     waitTimer.reset();
                     launcherSubsystem.setIntakeVelocity(INTAKE_TARGET_VELOCITY);
-                    returnState = AutoState.MIDPOINT;
-                    autoState = AutoState.WAIT;
+                    returnState = AutoState.GARDEN;
+                    autoState = AutoState.GARDEN;
                 }
-                checkStuck(AutoState.WAIT);
+                checkStuck(AutoState.GARDEN);
                 break;
 
             //----------------------------GARDEN------------------
             case GARDEN:
                 if (autoDrive.runToPosition(curX, curY, curH, RED_UP_GARDEN_X, RED_UP_GARDEN_Y, RED_UP_GARDEN_H, driveSpeedSlow, rotateSpeed)) {
+                    launcherSubsystem.setIntakeVelocity(INTAKE_TARGET_VELOCITY);
                     returnState = AutoState.MIDPOINT;
                     autoState = AutoState.WAIT;
                 }
+                checkStuck(AutoState.MIDPOINT);
                 break;
 
             //----------------------------MIDPOINT------------------
 
             case MIDPOINT:
                 if (autoDrive.runToPosition(curX, curY, curH, RED_UP_MIDPOINT_X, RED_UP_MIDPOINT_Y, RED_UP_MIDPOINT_H, driveSpeed, rotateSpeed)) {
-                    autoState = AutoState.SHOOT_ALIGN_DOWN;
+                    launcherSubsystem.setIntakeVelocity(0);
+                    autoState = midpointState;
                 }
-                checkStuck(AutoState.SHOOT_ALIGN_DOWN);
                 break;
 
             //---------------------------------PAUSE---------------------
@@ -241,6 +263,8 @@ public class RedUpShoot extends OpMode {
                 break;
         }
 
+        double TransferRPM = (TRANSFER_VELOCITY / TICKS_PER_REV) * 60;
+
         // Debug: show errors and commands
         double xErr = RED_UP_STRAFE_X - curX;
         double yErr = RED_UP_STRAFE_Y - curY;
@@ -256,6 +280,7 @@ public class RedUpShoot extends OpMode {
 
         telemetry.addData("Y (raw)", "%.1f", rawY);
         telemetry.addData("H", "%.1f → %.1f (err: %.1f)", Math.toDegrees(curH), RED_UP_STRAFE_H, hErr);
+        telemetry.addData("Transfer RPM", "%2f", TransferRPM);
         telemetry.update();
     }
 

@@ -13,7 +13,7 @@ public class Constants {
     public static double X_POD_OFFSET = 1.73; //inches was 1.25
     public static double Y_POD_OFFSET = -7; //inches
 
-    public static double waitTime = 3.5;
+    public static double waitTime = 2.5;
 
  /*   public double kP = 0.0001;
     public double kD = 0.0;
@@ -78,7 +78,7 @@ public static double turretAimKP = 0.00065;
     public static double STRAFE_P = 0.0015; //
     public static double STRAFE_D = 0.0001; //
 
-    public static double TURN_P = 0.001; //we changed it from 0.1 don't ask why it was that high, we don't know either applies power based on distance
+    public static double TURN_P = 0.01; //we changed it from 0.1 don't ask why it was that high, we don't know either applies power based on distance
     public static double TURN_D = 0.00023; //
 
     public static double redBearingOffset = 0.0;
@@ -89,6 +89,11 @@ public static double turretAimKP = 0.00065;
     public static double launchD = 0;
     public static double launchF = 15;
 
+    public static double transferP = 180;
+    public static double transferI = 0;
+    public static double transferD = 0;
+    public static double transferF = 0.6;
+
     public static double hatchOpen = 0.145;
     public static double hatchClosed = 0.0;
 
@@ -96,42 +101,6 @@ public static double turretAimKP = 0.00065;
     public static double FlowerRightUp = 0.16;
     public static double FlowerLeftDown = 0.16;
     public static double FlowerRightDown = 0.59;
-
-    public static double liftUpLeft = 0.0;
-    public static double liftDownLeft = 0.15;
-
-    //Blue Location
-    public static double BLUE_GOAL_X = 4646;
-    public static double BLUE_GOAL_Y = 1223;
-
-    //Far
-    public static double BLUE_FAR_START_X = 1624;
-    public static double BLUE_FAR_START_Y = 439;
-    public static double BLUE_FAR_START_H = 0.0;
-
-    public static double BLUE_UP_SHOOT_X = 1763;
-    public static double BLUE_UP_SHOOT_Y = 367;
-    public static double BLUE_UP_SHOOT_H = 22;
-
-    public static double BLUE_FAR_FINISH_X = 1998;
-    public static double BLUE_FAR_FINISH_Y = 709;
-    public static double BLUE_FAR_FINISH_H = 0;
-
-    //Near
-    public static double BLUE_NEAR_START_X = 4807;
-    public static double BLUE_NEAR_START_Y = 1026;
-    public static double BLUE_NEAR_START_H = 5.0;
-
-    public static double BLUE_NEAR_SHOOT_X = 3720;
-    public static double BLUE_NEAR_SHOOT_Y = 590;
-    public static double BLUE_NEAR_SHOOT_H = 45.0;
-
-    public static double BLUE_NEAR_FINISH_X = 4297;
-    public static double BLUE_NEAR_FINISH_Y = 463;
-    public static double BLUE_NEAR_FINISH_H = 50;
-
-
-    //Red Locations
 
     // UP
     public static double RED_UP_START_X = 0;
@@ -142,20 +111,20 @@ public static double turretAimKP = 0.00065;
     public static double RED_UP_SHOOT_Y = -403;
     public static double RED_UP_SHOOT_H = 180;
 
-    public static double RED_UP_MIDPOINT_X = 2194;
-    public static double RED_UP_MIDPOINT_Y = 954;
+    public static double RED_UP_MIDPOINT_X = 2075;
+    public static double RED_UP_MIDPOINT_Y = 1285;
     public static double RED_UP_MIDPOINT_H = 180;
 
     public static double RED_UP_BACKUP_X = 567;
     public static double RED_UP_BACKUP_Y = 388;
     public static double RED_UP_BACKUP_H = 180;
 
-    public static double RED_UP_STRAFE_X = 557;
-    public static double RED_UP_STRAFE_Y = 1577;
+    public static double RED_UP_STRAFE_X = 508;
+    public static double RED_UP_STRAFE_Y = 1770;
     public static double RED_UP_STRAFE_H = 180;
 
     public static double RED_UP_GARDEN_X = 5;
-    public static double RED_UP_GARDEN_Y = 1588;
+    public static double RED_UP_GARDEN_Y = 1770;
     public static double RED_UP_GARDEN_H = 180;
 
     public static double RED_UP_PARK_X = 2146;
@@ -167,12 +136,12 @@ public static double turretAimKP = 0.00065;
     public static double RED_DOWN_START_Y = 1791;
     public static double RED_DOWN_START_H = 0;
 
-    public static double RED_DOWN_SHOOT_X = 3071;
-    public static double RED_DOWN_SHOOT_Y = 10;
-    public static double RED_DOWN_SHOOT_H = 0;
+    public static double RED_DOWN_SHOOT_X = 3121;
+    public static double RED_DOWN_SHOOT_Y = 407;
+    public static double RED_DOWN_SHOOT_H = 180;
 
-    public static double RED_DOWN_PARK_X = 2925;
-    public static double RED_DOWN_PARK_Y = 1216;
+    public static double RED_DOWN_PARK_X = 2855;
+    public static double RED_DOWN_PARK_Y = 1490;
     public static double RED_DOWN_PARK_H = 0;
 
 }

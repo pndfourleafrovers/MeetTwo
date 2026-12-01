@@ -51,7 +51,7 @@ public class LauncherSubsystemRookieBot {
         launcher.setPIDFCoefficients(DcMotorEx.RunMode.RUN_USING_ENCODER,
                 new PIDFCoefficients(launchP, launchI, launchD, launchF));
         launchAsst.setPIDFCoefficients(DcMotorEx.RunMode.RUN_USING_ENCODER,
-                new PIDFCoefficients(launchP, launchI, launchD, launchF));
+                new PIDFCoefficients(transferP, transferI, transferD, transferF));
     }
 
     public void setLauncherVelocity(double velocity) {
