@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
 import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior.BRAKE;
+import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior.FLOAT;
 import static org.firstinspires.ftc.teamcode.subsystems.Constants.*;
 import static org.firstinspires.ftc.teamcode.subsystems.Constants.LAUNCHER_MIN_VELOCITY;
 import static org.firstinspires.ftc.teamcode.subsystems.Constants.launchD;
@@ -40,9 +41,9 @@ public class LauncherSubsystemRookieBot {
         launchAsst.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
         intake.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
-        launcher.setZeroPowerBehavior(BRAKE);
-        launchAsst.setZeroPowerBehavior(BRAKE);
-        intake.setZeroPowerBehavior(BRAKE);
+        launcher.setZeroPowerBehavior(FLOAT);
+        launchAsst.setZeroPowerBehavior(FLOAT);
+        intake.setZeroPowerBehavior(FLOAT);
 
         launcher.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
         launchAsst.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);

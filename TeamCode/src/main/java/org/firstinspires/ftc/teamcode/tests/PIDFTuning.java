@@ -9,7 +9,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 @TeleOp
-@Disabled
+
 public class PIDFTuning extends OpMode {
     public DcMotorEx Launcher;
 

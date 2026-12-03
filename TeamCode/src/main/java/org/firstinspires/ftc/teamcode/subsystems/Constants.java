@@ -102,6 +102,23 @@ public static double turretAimKP = 0.00065;
     public static double FlowerLeftDown = 0.16;
     public static double FlowerRightDown = 0.59;
 
+    // Flowers
+    public static double FLOWER_DOWN_X = 0;
+    public static double FLOWER_DOWN_Y = 0;
+    public static double FLOWER_DOWN_H = 0;
+
+    public static double FLOWER_SIDE_X = 0;
+    public static double FLOWER_SIDE_Y = 0;
+    public static double FLOWER_SIDE_H = 0;
+
+    public static double FLOWER_LINEUP_DOWN_X = 0;
+    public static double FLOWER_LINEUP_DOWN_Y = 0;
+    public static double FLOWER_LINEUP_DOWN_H = 0;
+
+    public static double FLOWER_LINEUP_SIDE_X = 0;
+    public static double FLOWER_LINEUP_SIDE_Y = 0;
+    public static double FLOWER_LINEUP_SIDE_H = 0;
+
     // UP
     public static double RED_UP_START_X = 0;
     public static double RED_UP_START_Y = 400;

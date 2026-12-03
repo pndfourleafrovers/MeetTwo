@@ -16,7 +16,7 @@ import org.firstinspires.ftc.teamcode.subsystems.LauncherSubsystemRookieBot;
 import org.firstinspires.ftc.teamcode.subsystems.PinpointDrive;
 import org.firstinspires.ftc.teamcode.subsystems.PoseStorage;
 
-@Autonomous(name="Up Garden", group="Red")
+@Autonomous(name="Up Garden")
 
 public class RedUpShoot extends OpMode {
 
@@ -137,12 +137,6 @@ public class RedUpShoot extends OpMode {
 
 
         //-------------------------------SHOOTING------------------------
-        if (autoState == AutoState.SHOOT_ALIGN_UP) {
-            // double targetHeading = autoDrive.getHeadingToGoal(curX, curY, RED_GOAL_X, RED_GOAL_Y);
-            //telemetry.addData("DEBUG Target Heading", "%.1f", targetHeading);
-            //telemetry.addData("DEBUG Current H", "%.1f", curH);
-        }
-
         switch (autoState) {
             case POWER_UP:
                 launcherSubsystem.setLauncherVelocity(LAUNCHER_TARGET_VELOCITY);
@@ -192,21 +186,6 @@ public class RedUpShoot extends OpMode {
                 autoState = shootState;
                 break;
 
-            case SHOT_COUNT:
-                if(feederTimer.seconds() > LIFT_TIME){
-                    launcherSubsystem.hatchClosed();
-                    shotsToFire--;
-
-                    if (shotsToFire > 0) {
-                        launchTimer.reset();
-                        autoState = AutoState.SHOOT;
-                    } else {
-                        autoDrive.stop();
-                        launcherSubsystem.setTransferVelocity(0);
-                        autoState = shootState;
-                    }
-                }
-                break;
 
             //----------------------------BACKUP------------------
             case BACKUP:
