@@ -1,13 +1,7 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
 import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior.BRAKE;
-import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior.FLOAT;
 import static org.firstinspires.ftc.teamcode.subsystems.Constants.*;
-import static org.firstinspires.ftc.teamcode.subsystems.Constants.LAUNCHER_MIN_VELOCITY;
-import static org.firstinspires.ftc.teamcode.subsystems.Constants.launchD;
-import static org.firstinspires.ftc.teamcode.subsystems.Constants.launchF;
-import static org.firstinspires.ftc.teamcode.subsystems.Constants.launchI;
-import static org.firstinspires.ftc.teamcode.subsystems.Constants.launchP;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -38,26 +32,37 @@ public class LauncherSubsystemRookieBot {
         intake.setDirection(DcMotor.Direction.FORWARD);
 
         launcher.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
-        launchAsst.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
-        intake.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
-        launcher.setZeroPowerBehavior(FLOAT);
-        launchAsst.setZeroPowerBehavior(FLOAT);
-        intake.setZeroPowerBehavior(FLOAT);
+        launcher.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        launchAsst.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
 
         launcher.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
-        launchAsst.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
-        intake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         launcher.setPIDFCoefficients(DcMotorEx.RunMode.RUN_USING_ENCODER,
                 new PIDFCoefficients(launchP, launchI, launchD, launchF));
+/*
         launchAsst.setPIDFCoefficients(DcMotorEx.RunMode.RUN_USING_ENCODER,
                 new PIDFCoefficients(transferP, transferI, transferD, transferF));
+                launchAsst.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+        launchAsst.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
+
+
+
+
+        intake.setPIDFCoefficients(DcMotorEX.RunMode.RUN_USING_ENCODER,
+                new PIDFCoefficients(intakeP, intakeI, intakeD, intakeF));
+        intake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        intake.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+
+
+
+*/
     }
 
     public void setLauncherVelocity(double velocity) {
         launcher.setVelocity(velocity);
-       // launchAsst.setVelocity(velocity);
+        // launchAsst.setVelocity(velocity);
     }
 
     public double getLauncherVelocity() {

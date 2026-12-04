@@ -97,6 +97,8 @@ public static double turretAimKP = 0.00065;
     public static double hatchOpen = 0.145;
     public static double hatchClosed = 0.0;
 
+    public static double hatchHoldOpen = 1;
+
     public static double FlowerLeftUp = 0.41;
     public static double FlowerRightUp = 0.16;
     public static double FlowerLeftDown = 0.16;
