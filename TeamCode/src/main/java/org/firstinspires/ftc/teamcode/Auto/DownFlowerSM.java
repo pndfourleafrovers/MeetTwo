@@ -1,34 +1,7 @@
 package org.firstinspires.ftc.teamcode.Auto;
 
-import static org.firstinspires.ftc.teamcode.subsystems.Constants.FLOWER_DOWN_H;
-import static org.firstinspires.ftc.teamcode.subsystems.Constants.FLOWER_DOWN_X;
-import static org.firstinspires.ftc.teamcode.subsystems.Constants.FLOWER_DOWN_Y;
-import static org.firstinspires.ftc.teamcode.subsystems.Constants.FLOWER_LINEUP_DOWN_H;
-import static org.firstinspires.ftc.teamcode.subsystems.Constants.FLOWER_LINEUP_DOWN_X;
-import static org.firstinspires.ftc.teamcode.subsystems.Constants.FLOWER_LINEUP_DOWN_Y;
-import static org.firstinspires.ftc.teamcode.subsystems.Constants.FlowerLeftUp;
-import static org.firstinspires.ftc.teamcode.subsystems.Constants.FlowerRightUp;
-import static org.firstinspires.ftc.teamcode.subsystems.Constants.RED_DOWN_PARK_H;
-import static org.firstinspires.ftc.teamcode.subsystems.Constants.RED_DOWN_PARK_X;
-import static org.firstinspires.ftc.teamcode.subsystems.Constants.RED_DOWN_PARK_Y;
-import static org.firstinspires.ftc.teamcode.subsystems.Constants.RED_DOWN_SHOOT_H;
-import static org.firstinspires.ftc.teamcode.subsystems.Constants.RED_DOWN_SHOOT_X;
-import static org.firstinspires.ftc.teamcode.subsystems.Constants.RED_DOWN_SHOOT_Y;
-import static org.firstinspires.ftc.teamcode.subsystems.Constants.RED_UP_GARDEN_H;
-import static org.firstinspires.ftc.teamcode.subsystems.Constants.RED_UP_GARDEN_X;
-import static org.firstinspires.ftc.teamcode.subsystems.Constants.RED_UP_GARDEN_Y;
-import static org.firstinspires.ftc.teamcode.subsystems.Constants.RED_UP_MIDPOINT_H;
-import static org.firstinspires.ftc.teamcode.subsystems.Constants.RED_UP_MIDPOINT_X;
-import static org.firstinspires.ftc.teamcode.subsystems.Constants.RED_UP_MIDPOINT_Y;
-import static org.firstinspires.ftc.teamcode.subsystems.Constants.RED_UP_START_H;
-import static org.firstinspires.ftc.teamcode.subsystems.Constants.RED_UP_START_X;
-import static org.firstinspires.ftc.teamcode.subsystems.Constants.RED_UP_START_Y;
-import static org.firstinspires.ftc.teamcode.subsystems.Constants.RED_UP_STRAFE_H;
-import static org.firstinspires.ftc.teamcode.subsystems.Constants.RED_UP_STRAFE_X;
-import static org.firstinspires.ftc.teamcode.subsystems.Constants.RED_UP_STRAFE_Y;
-import static org.firstinspires.ftc.teamcode.subsystems.Constants.X_POD_OFFSET;
-import static org.firstinspires.ftc.teamcode.subsystems.Constants.Y_POD_OFFSET;
-import static org.firstinspires.ftc.teamcode.subsystems.Constants.waitTime;
+import static org.firstinspires.ftc.teamcode.subsystems.Constants.*;
+import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.*;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -60,8 +33,8 @@ public class DownFlowerSM extends OpMode {
         pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.REVERSED,
                 GoBildaPinpointDriver.EncoderDirection.REVERSED);
         pinpoint.recalibrateIMU();
-        pinpoint.setPosition(new Pose2D(DistanceUnit.MM, RED_UP_START_X, RED_UP_START_Y,
-                AngleUnit.DEGREES, RED_UP_START_H));
+        pinpoint.setPosition(new Pose2D(DistanceUnit.MM, RED_DOWN_START_X, RED_DOWN_START_Y,
+                AngleUnit.DEGREES, RED_DOWN_START_H));
         pinpoint.update();
 
         launcher = new LauncherSubsystemRookieBot(hardwareMap);
@@ -74,23 +47,26 @@ public class DownFlowerSM extends OpMode {
         //add steps below machine
         machine
                 .add(s.launcherOn())
+                .add(s.pause(flowerWait))
                 .add(s.shoot())
 
+                .add(s.driveTo("Off Wall", RED_DOWN_SHOOT_X, RED_DOWN_SHOOT_Y, RED_DOWN_SHOOT_H))
                 .add(s.driveTo("Flower Line Up", FLOWER_LINEUP_DOWN_X, FLOWER_LINEUP_DOWN_Y, FLOWER_LINEUP_DOWN_H))
                 .add(s.flowerDown())
                 .add(s.intakeOn())
                 .add(s.transferOn())
-                .add(s.driveToSlow("Flower Pickup", FLOWER_DOWN_X, FLOWER_DOWN_Y, FLOWER_DOWN_H))
+                .add(s.driveTo("Flower Pickup", FLOWER_DOWN_X, FLOWER_DOWN_Y, FLOWER_DOWN_H))
                 .add(s.pause(waitTime))
 
                 .add(s.driveTo("Flower Backup", FLOWER_LINEUP_DOWN_X, FLOWER_LINEUP_DOWN_Y, FLOWER_LINEUP_DOWN_H))
                 .add(s.flowerUp())
+                .add(s.intakeOff())
                 .add(s.driveTo("Shooting Position", RED_DOWN_SHOOT_X, RED_DOWN_SHOOT_Y, RED_DOWN_SHOOT_H))
                 .add(s.shoot())
                 .add(s.intakeOff())
                 .add(s.transferOff())
 
-                .add(s.driveTo("Midpoint", RED_UP_MIDPOINT_X, RED_UP_MIDPOINT_Y, RED_UP_MIDPOINT_H))
+                //.add(s.driveTo("Midpoint", RED_UP_MIDPOINT_X, RED_UP_MIDPOINT_Y, RED_UP_MIDPOINT_H))
                 .add(s.driveTo("Park", RED_DOWN_PARK_X, RED_DOWN_PARK_Y, RED_DOWN_PARK_H))
                 .add(s.savePoseAndStop());
     }

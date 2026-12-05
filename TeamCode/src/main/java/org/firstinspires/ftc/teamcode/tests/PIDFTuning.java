@@ -13,8 +13,8 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 public class PIDFTuning extends OpMode {
     public DcMotorEx Launcher;
 
-    public double highVelocity = 1800;
-    public double lowVelocity = 1400;
+    public double highVelocity = 1950;
+    public double lowVelocity = 1600;
     
     double curTargetVelocity = highVelocity;
     
@@ -26,7 +26,7 @@ public class PIDFTuning extends OpMode {
     
     @Override
     public void init() {
-        Launcher = hardwareMap.get(DcMotorEx.class, "Launcher");
+        Launcher = hardwareMap.get(DcMotorEx.class, "Launcher_motor");
         Launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         Launcher.setDirection(DcMotorSimple.Direction.REVERSE);
         

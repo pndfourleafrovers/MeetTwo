@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.Auto;
 
 import static org.firstinspires.ftc.teamcode.subsystems.Constants.*;
+import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.*;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -45,28 +46,29 @@ public class RedUpShootSM extends OpMode {
 
         //add steps below machine
         machine
-            .add(s.launcherOn())
-            .add(s.shoot())
+                .add(s.launcherOn())
+                .add(s.shoot())
 
-            .add(s.driveTo("Strafe", RED_UP_STRAFE_X, RED_UP_STRAFE_Y, RED_UP_STRAFE_H))
-            .add(s.intakeOn())
+                .add(s.driveTo("Strafe", RED_UP_STRAFE_X, RED_UP_STRAFE_Y, RED_UP_STRAFE_H))
+                .add(s.intakeOn())
                 .add(s.transferOn())
-            .add(s.driveToSlow("Garden", RED_UP_GARDEN_X, RED_UP_GARDEN_Y, RED_UP_GARDEN_H))
-            .add(s.pause(waitTime))
+                .add(s.driveToSlow("Garden", RED_UP_GARDEN_X, RED_UP_GARDEN_Y, RED_UP_GARDEN_H))
+                .add(s.pause(waitTime))
                 .add(s.driveTo("Back Up", RED_UP_STRAFE_X, RED_UP_STRAFE_Y, RED_UP_STRAFE_H))
-                .add(s.driveToSlow("Garden Take Two", RED_UP_GARDEN_X, RED_UP_GARDEN_Y, RED_UP_GARDEN_H))
+                //.add(s.driveToSlow("Garden Take Two", RED_UP_GARDEN_X, RED_UP_GARDEN_Y, RED_UP_GARDEN_H))
 
 
-            .add(s.driveTo("Midpoint", RED_UP_MIDPOINT_X, RED_UP_MIDPOINT_Y, RED_UP_MIDPOINT_H))
-            .add(s.intakeOff())
+                .add(s.driveTo("Midpoint", RED_UP_PARK_X, RED_UP_PARK_Y, RED_UP_PARK_H))
+                .add(s.intakeOff())
                 .add(s.transferOff())
 
-            .add(s.driveTo("Shoot Position", RED_DOWN_SHOOT_X, RED_DOWN_SHOOT_Y, RED_DOWN_SHOOT_H))
-            .add(s.shoot())
+                .add(s.driveTo("Shoot Position", RED_DOWN_SHOOT_X, RED_DOWN_SHOOT_Y, RED_DOWN_SHOOT_H))
+                .add(s.transferOn())
+                .add(s.shoot())
 
-            .add(s.driveTo("Midpoint 2", RED_UP_MIDPOINT_X, RED_UP_MIDPOINT_Y, RED_UP_MIDPOINT_H))
-            .add(s.driveTo("Park", RED_DOWN_PARK_X, RED_DOWN_PARK_Y, RED_DOWN_PARK_H))
-            .add(s.savePoseAndStop());
+                .add(s.driveTo("Midpoint 2", RED_UP_MIDPOINT_X, RED_UP_MIDPOINT_Y, RED_UP_MIDPOINT_H))
+                .add(s.driveTo("Park", RED_UP_PARK_X, RED_UP_PARK_Y, RED_UP_PARK_H))
+                .add(s.savePoseAndStop());
     }
 
     @Override
@@ -81,7 +83,7 @@ public class RedUpShootSM extends OpMode {
         telemetry.update();
     }
 
-        @Override
+    @Override
     public void loop() {
         //refreshes odometry
         pinpoint.update();

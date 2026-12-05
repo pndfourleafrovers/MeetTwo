@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.Auto;
 
 import static org.firstinspires.ftc.teamcode.subsystems.Constants.*;
+import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.*;
 
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -39,7 +40,7 @@ public class AutoStates {
 //---------------action states - no timing required----------------
 // to use: .add(s.StateName())
 
-    public State launcherOn() {return action("Launcher ON", () -> launcher.setLauncherVelocity(LAUNCHER_TARGET_VELOCITY));}
+    public State launcherOn() {return action("Launcher ON", () -> launcher.setLauncherVelocity(TELE_CLOSE_LAUNCH));}
     public State launcherOff() {return action("Launcher Off", () -> launcher.setLauncherVelocity(0));}
 
     public State transferOn() {return action("Transfer ON", () -> launcher.setTransferVelocity(TRANSFER_VELOCITY));}
@@ -147,7 +148,7 @@ public State shoot() {
 
         @Override public void start() {
             hatchIsOpen = false;
-            timer.reset();   // TIME_BETWEEN_SHOTS is measured from here
+            timer.reset();  // TIME_BETWEEN_SHOTS is measured from here
         }
 
         @Override public boolean run() {

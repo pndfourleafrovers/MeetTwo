@@ -69,7 +69,7 @@ public class LauncherSubsystemRookieBot {
         return launcher.getVelocity();
     }
     public boolean isLauncherReady() {
-        return launcher.getVelocity() >= LAUNCHER_MIN_VELOCITY;
+        return launcher.getVelocity() >= TELE_CLOSE_MIN_LAUNCH;
     }
     public boolean isCloseLauncherReady() {
         return launcher.getVelocity() >= CLOSE_MIN_VELOCITY;
