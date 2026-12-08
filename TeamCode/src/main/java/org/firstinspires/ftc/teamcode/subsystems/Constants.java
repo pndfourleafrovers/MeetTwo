@@ -24,6 +24,16 @@ public class Constants {
     public double power = 0;
     public final ElapsedTime timer = new ElapsedTime();
     */
+
+    //Autolock
+    public static double AIM_ODO_KP = 0.01;
+    public static double AIM_ODO_MIN = 0.08;
+    public static double AIM_ODO_MAX = 0.4;
+    public static double AIM_ODO_TOLERANCE = 2.0;  // degrees
+    public static double AIM_ODO_OFFSET = 0;       // 180 if you shoot out the back 
+    
+
+
 public static double turretAimKP = 0.00065;
 
 public static double flowerWait = 3;
@@ -57,9 +67,9 @@ public static double flowerWait = 3;
     public static double LaunchPower = 1700;
     public static double TICKS_PER_REV = 28;
 
-    public static double INTAKE_TARGET_VELOCITY = 2300;//was 2000
+    public static double INTAKE_TARGET_VELOCITY = 2300;
 
-    public static double TRANSFER_VELOCITY = 2200;//WAS 1400
+    public static double TRANSFER_VELOCITY = 2200;
 
     public static double OUTTAKE_TARGET_VELOCITY = -2000;
     public static double INTAKE_BURST_SHOT = 2800;

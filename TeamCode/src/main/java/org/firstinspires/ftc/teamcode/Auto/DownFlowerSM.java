@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.Auto;
 
 import static org.firstinspires.ftc.teamcode.subsystems.Constants.*;
 import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.*;
+import org.firstinspires.ftc.teamcode.subsystems.PoseStorage;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -87,6 +88,11 @@ public class DownFlowerSM extends OpMode {
     public void loop() {
         //refreshes odometry
         pinpoint.update();
+
+        //stores coordinates
+        PoseStorage.currentX = pinpoint.getPosX(DistanceUnit.MM);
+        PoseStorage.currentY = pinpoint.getPosY(DistanceUnit.MM);
+        PoseStorage.currentHeading = pinpoint.getHeading(AngleUnit.DEGREES);
 
         //runs machine code
         machine.update();

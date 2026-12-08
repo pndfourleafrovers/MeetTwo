@@ -18,6 +18,7 @@ import org.firstinspires.ftc.teamcode.subsystems.PinpointDrive;
 import org.firstinspires.ftc.teamcode.subsystems.PoseStorage;
 
 @Autonomous(name="Up Garden")
+@Disabled
 
 public class RedUpShoot extends OpMode {
 

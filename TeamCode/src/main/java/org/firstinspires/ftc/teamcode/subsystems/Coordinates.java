@@ -65,4 +65,13 @@ public class Coordinates {
     public static double RED_DOWN_PARK_Y = 1479;
     public static double RED_DOWN_PARK_H = 180;
 
+
+    public static double RED_HIVE_FRONT_X = 1204;
+    public static double RED_HIVE_FRONT_Y = 330;
+
+    public static double RED_HIVE_BACK_X = 2000;
+    public static double RED_HIVE_BACK_Y = 330;
+
+    public static double AIM_SPLIT_X = 1600;
+
 }

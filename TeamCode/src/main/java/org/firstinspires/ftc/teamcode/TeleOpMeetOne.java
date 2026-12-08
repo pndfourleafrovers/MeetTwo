@@ -1,9 +1,8 @@
-//Do not edit code right now
 
 package org.firstinspires.ftc.teamcode;
 
 import static org.firstinspires.ftc.teamcode.subsystems.Constants.*;
-import static org.firstinspires.ftc.teamcode.subsystems.Constants.OUTTAKE_TARGET_VELOCITY;
+import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.*;
 //import com.bylazar.configurables.annotations.Configurable;
 //import com.bylazar.telemetry.PanelsTelemetry;
 //import com.bylazar.telemetry.TelemetryManager;
@@ -16,6 +15,14 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.subsystems.DrivetrainSubsystem;
 //import org.firstinspires.ftc.teamcode.subsystems.LauncherSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.LauncherSubsystemRookieBot;
+
+import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.*;
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
+import org.firstinspires.ftc.teamcode.subsystems.GoBildaPinpointDriver;
+import org.firstinspires.ftc.teamcode.subsystems.PoseStorage;
+
 
 //odometry IMU
 @TeleOp(name = "TeleOp", group = "TeleOp")
@@ -71,6 +78,16 @@ public class TeleOpMeetOne extends LinearOpMode {
         telemetry.update();
         //panelsTelemetry.update();
         //for (int i = 0; i < veloHistory.length; i++) veloHistory[i] = nearestBase * 30.48;
+
+        //odometry setup
+        GoBildaPinpointDriver pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "Pinpoint");
+        pinpoint.setOffsets(X_POD_OFFSET, Y_POD_OFFSET, DistanceUnit.INCH);
+        pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
+        pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.REVERSED,
+            GoBildaPinpointDriver.EncoderDirection.REVERSED);
+        pinpoint.setPosition(new Pose2D(DistanceUnit.MM, PoseStorage.currentX, PoseStorage.currentY,
+            AngleUnit.DEGREES, PoseStorage.currentHeading));
+
         waitForStart();
         // launcherSubsystemRookieBot.setHatchVelocity(0);
 
@@ -155,6 +172,37 @@ public class TeleOpMeetOne extends LinearOpMode {
             double strafe = -lateral;
             double turn = yaw;
 
+
+            //odometry based aim
+            pinpoint.update();   // every loop, even when not aiming
+
+            double robotX = pinpoint.getPosX(DistanceUnit.MM);
+            boolean useFront = robotX < AIM_SPLIT_X;
+
+            double targetX = useFront ? RED_HIVE_FRONT_X : RED_HIVE_BACK_X;
+            double targetY = useFront ? RED_HIVE_FRONT_Y : RED_HIVE_BACK_Y;
+
+            double dx = targetX - robotX;
+            double dy = targetY - pinpoint.getPosY(DistanceUnit.MM);
+
+
+            double targetHeading = Math.toDegrees(Math.atan2(dy, dx)) + AIM_ODO_OFFSET;
+
+            double aimError = targetHeading - pinpoint.getPosition().getHeading(AngleUnit.DEGREES);
+            while (aimError > 180)   aimError -= 360;
+            while (aimError <= -180) aimError += 360;
+
+            if (gamepad1.right_bumper) {
+                if (Math.abs(aimError) <= AIM_ODO_TOLERANCE) {
+                    turn = 0;
+                } else {
+                    double power = Math.abs(aimError) * AIM_ODO_KP;
+                    power = Math.max(AIM_ODO_MIN, Math.min(AIM_ODO_MAX, power));
+                    turn = Math.signum(aimError) * power;
+                }
+            }
+
+
             double maxDriveSpeed = 1.0;
 
             double driveMagnitude = Math.hypot(forward, strafe);
@@ -207,7 +255,7 @@ public class TeleOpMeetOne extends LinearOpMode {
             } else if (gamepad1.left_trigger > 0) {
                 launcherSubsystemRookieBot.setIntakeVelocity(OUTTAKE_TARGET_VELOCITY);
             } else if (gamepad2.x) {
-                launcherSubsystemRookieBot.setIntakeVelocity(0);
+                launcherSubsystemRookieBot.setIntakeVelocity(INTAKE_TARGET_VELOCITY);
                 launcherSubsystemRookieBot.setTransferVelocity(TRANSFER_VELOCITY);
             } else {
                 launcherSubsystemRookieBot.setIntakeVelocity(0);
@@ -311,20 +359,20 @@ public class TeleOpMeetOne extends LinearOpMode {
             } */
 
                 if (gamepad2.left_trigger > 0) {
-                    launcherSubsystemRookieBot.setLauncherVelocity(LaunchPower);
+                    launcherSubsystemRookieBot.setLauncherVelocity(TELE_CLOSE_LAUNCH);
                 } else {
                     launcherSubsystemRookieBot.setLauncherVelocity(0);
                 }
 
-                if (gamepad2.dpad_up) {//FAR
-                    LaunchPower = FAR_LAUNCH_POWER;//was 1500, then 1410, 1300
+                if (gamepad2.dpad_up) {
+                    LaunchPower = FAR_LAUNCH_POWER;
                     minVelocity = FAR_MIN_VELOCITY;
-                } else if (gamepad2.dpad_left) {//MIDDLE DISTANCE
-                    LaunchPower = MID_LAUNCH_POWER;//Was 1225, 1160
-                    minVelocity = MID_MIN_VELOCITY;//was 1175
-                } else if (gamepad2.dpad_down) {//CLOSE
-                    LaunchPower = TELE_CLOSE_LAUNCH;//Was 1225
-                    minVelocity = TELE_CLOSE_MIN_LAUNCH;//was 1175, 1060
+                } else if (gamepad2.dpad_left) {
+                    LaunchPower = MID_LAUNCH_POWER;
+                    minVelocity = MID_MIN_VELOCITY;
+                } else if (gamepad2.dpad_down) {
+                    LaunchPower = TELE_CLOSE_LAUNCH;
+                    minVelocity = TELE_CLOSE_MIN_LAUNCH;
                 }
 //---------------------------------------------------------Telemetry-------------------------------
                 //Figure RPM
@@ -362,7 +410,16 @@ public class TeleOpMeetOne extends LinearOpMode {
                 telemetry.addData("Actual Intake Velocity", "%2f", launcherSubsystemRookieBot.getIntakeVelocity());
                 telemetry.addData("Expected Intake Velocity", INTAKE_TARGET_VELOCITY);
 
+                telemetry.addData("Pose", "%.0f, %.0f, %.1f", pinpoint.getPosX(DistanceUnit.MM),
+                    pinpoint.getPosY(DistanceUnit.MM), pinpoint.getHeading(AngleUnit.DEGREES));
+                telemetry.addData("Aim error", "%.1f", aimError);
 
+                telemetry.addData("Aiming at", useFront ? "RED_FRONT" : "RED_BACK");
+
+
+                telemetry.addData("Pinpoint", "%s %.0f Hz H %.1f",
+                        pinpoint.getDeviceStatus(), pinpoint.getFrequency(),
+                        pinpoint.getHeading(AngleUnit.DEGREES));
                 telemetry.update();
                 //panelsTelemetry.update();
 

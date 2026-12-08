@@ -2,8 +2,10 @@ package org.firstinspires.ftc.teamcode.Auto;
 
 import static org.firstinspires.ftc.teamcode.subsystems.Constants.*;
 import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.*;
+import org.firstinspires.ftc.teamcode.subsystems.PoseStorage;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
@@ -14,6 +16,8 @@ import org.firstinspires.ftc.teamcode.subsystems.LauncherSubsystemRookieBot;
 import org.firstinspires.ftc.teamcode.subsystems.PinpointDrive;
 
 @Autonomous(name = "TEMPLATE", group = "Red")
+@Disabled
+
 public class StateMachineTemplate extends OpMode {
 
     private PinpointDrive autoDrive;
@@ -81,6 +85,11 @@ public class StateMachineTemplate extends OpMode {
     public void loop() {
         //refreshes odometry
         pinpoint.update();
+
+        //stores coordinates
+        PoseStorage.currentX = pinpoint.getPosX(DistanceUnit.MM);
+        PoseStorage.currentY = pinpoint.getPosY(DistanceUnit.MM);
+        PoseStorage.currentHeading = pinpoint.getHeading(AngleUnit.DEGREES);
 
         //runs machine code
         machine.update();
