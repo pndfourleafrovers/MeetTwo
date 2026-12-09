@@ -15,7 +15,7 @@ import org.firstinspires.ftc.teamcode.subsystems.GoBildaPinpointDriver;
 import org.firstinspires.ftc.teamcode.subsystems.LauncherSubsystemRookieBot;
 import org.firstinspires.ftc.teamcode.subsystems.PinpointDrive;
 
-@Autonomous(name = "TEMPLATE", group = "Red")
+@Autonomous(name = "TEMPLATE")
 @Disabled
 
 public class StateMachineTemplate extends OpMode {
@@ -37,8 +37,8 @@ public class StateMachineTemplate extends OpMode {
         pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.REVERSED,
                 GoBildaPinpointDriver.EncoderDirection.REVERSED);
         pinpoint.recalibrateIMU();
-        pinpoint.setPosition(new Pose2D(DistanceUnit.MM, RED_UP_START_X, RED_UP_START_Y,
-                AngleUnit.DEGREES, RED_UP_START_H));
+        pinpoint.setPosition(new Pose2D(DistanceUnit.MM, UP_START_X, UP_START_Y,
+                AngleUnit.DEGREES, UP_START_H));
         pinpoint.update();
 
         launcher = new LauncherSubsystemRookieBot(hardwareMap);
@@ -53,19 +53,7 @@ public class StateMachineTemplate extends OpMode {
                 .add(s.launcherOn())
                 .add(s.shoot())
 
-                .add(s.driveTo("Strafe", RED_UP_STRAFE_X, RED_UP_STRAFE_Y, RED_UP_STRAFE_H))
-                .add(s.intakeOn())
-                .add(s.driveToSlow("Garden", RED_UP_GARDEN_X, RED_UP_GARDEN_Y, RED_UP_GARDEN_H))
-                .add(s.pause(waitTime))
-
-                .add(s.driveTo("Midpoint", RED_UP_MIDPOINT_X, RED_UP_MIDPOINT_Y, RED_UP_MIDPOINT_H))
-                .add(s.intakeOff())
-
-                .add(s.driveTo("Shoot Position", RED_DOWN_SHOOT_X, RED_DOWN_SHOOT_Y, RED_DOWN_SHOOT_H))
-                .add(s.shoot())
-
-                .add(s.driveTo("Midpoint 2", RED_UP_MIDPOINT_X, RED_UP_MIDPOINT_Y, RED_UP_MIDPOINT_H))
-                .add(s.driveTo("Park", RED_DOWN_PARK_X, RED_DOWN_PARK_Y, RED_DOWN_PARK_H))
+                .add(s.driveTo("Park", DOWN_PARK_X, DOWN_PARK_Y, DOWN_PARK_H))
                 .add(s.savePoseAndStop());
     }
 
@@ -89,7 +77,7 @@ public class StateMachineTemplate extends OpMode {
         //stores coordinates
         PoseStorage.currentX = pinpoint.getPosX(DistanceUnit.MM);
         PoseStorage.currentY = pinpoint.getPosY(DistanceUnit.MM);
-        PoseStorage.currentHeading = pinpoint.getHeading(AngleUnit.DEGREES);
+        PoseStorage.currentHeading = pinpoint.getPosition().getHeading(AngleUnit.DEGREES);
 
         //runs machine code
         machine.update();

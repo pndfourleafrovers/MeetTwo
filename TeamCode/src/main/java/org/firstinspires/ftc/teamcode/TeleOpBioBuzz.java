@@ -16,7 +16,6 @@ import org.firstinspires.ftc.teamcode.subsystems.DrivetrainSubsystem;
 //import org.firstinspires.ftc.teamcode.subsystems.LauncherSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.LauncherSubsystemRookieBot;
 
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.*;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
@@ -28,7 +27,7 @@ import org.firstinspires.ftc.teamcode.subsystems.PoseStorage;
 @TeleOp(name = "TeleOp", group = "TeleOp")
 
 @Configurable
-public class TeleOpMeetOne extends LinearOpMode {
+public class TeleOpBioBuzz extends LinearOpMode {
     //Declares DrivetrainSubsystem to handle motor functions
     private DrivetrainSubsystem drivetrain = null;
     // private AprilTagWebcam aprilTagWebcam;
@@ -65,6 +64,8 @@ public class TeleOpMeetOne extends LinearOpMode {
 
         drivetrain = new DrivetrainSubsystem(hardwareMap);
         launcherSubsystemRookieBot = new LauncherSubsystemRookieBot(hardwareMap);
+        launcherSubsystemRookieBot.flowerLeftUp(FlowerLeftUp);
+        launcherSubsystemRookieBot.flowerRightUp(FlowerRightUp);
 
         //aprilTagWebcam = new AprilTagWebcam();
         //aprilTagWebcam.init(hardwareMap, telemetry);
@@ -359,7 +360,7 @@ public class TeleOpMeetOne extends LinearOpMode {
             } */
 
                 if (gamepad2.left_trigger > 0) {
-                    launcherSubsystemRookieBot.setLauncherVelocity(TELE_CLOSE_LAUNCH);
+                    launcherSubsystemRookieBot.setLauncherVelocity(LaunchPower);
                 } else {
                     launcherSubsystemRookieBot.setLauncherVelocity(0);
                 }
@@ -411,15 +412,11 @@ public class TeleOpMeetOne extends LinearOpMode {
                 telemetry.addData("Expected Intake Velocity", INTAKE_TARGET_VELOCITY);
 
                 telemetry.addData("Pose", "%.0f, %.0f, %.1f", pinpoint.getPosX(DistanceUnit.MM),
-                    pinpoint.getPosY(DistanceUnit.MM), pinpoint.getHeading(AngleUnit.DEGREES));
+                    pinpoint.getPosY(DistanceUnit.MM), pinpoint.getPosition().getHeading(AngleUnit.DEGREES));
                 telemetry.addData("Aim error", "%.1f", aimError);
 
                 telemetry.addData("Aiming at", useFront ? "RED_FRONT" : "RED_BACK");
 
-
-                telemetry.addData("Pinpoint", "%s %.0f Hz H %.1f",
-                        pinpoint.getDeviceStatus(), pinpoint.getFrequency(),
-                        pinpoint.getHeading(AngleUnit.DEGREES));
                 telemetry.update();
                 //panelsTelemetry.update();
 

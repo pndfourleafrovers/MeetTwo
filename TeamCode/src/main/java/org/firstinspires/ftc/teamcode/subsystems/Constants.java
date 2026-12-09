@@ -13,7 +13,7 @@ public class Constants {
     public static double X_POD_OFFSET = -1.73; //inches was 1.73
     public static double Y_POD_OFFSET = -6.375; //inches  was -7
 
-    public static double waitTime = 1;
+    public static double waitTime = .5;
 
  /*   public double kP = 0.0001;
     public double kD = 0.0;
@@ -31,7 +31,10 @@ public class Constants {
     public static double AIM_ODO_MAX = 0.4;
     public static double AIM_ODO_TOLERANCE = 2.0;  // degrees
     public static double AIM_ODO_OFFSET = 0;       // 180 if you shoot out the back 
-    
+
+    public static double PASS_RADIUS = 150;     // mm early to move on
+    public static double PASS_LOOKAHEAD = 400;  // mm to aim beyond the point
+    public static double PASS_TIMEOUT = 3;      // seconds
 
 
 public static double turretAimKP = 0.00065;
@@ -64,7 +67,7 @@ public static double flowerWait = 3;
     public static double nearestBase = 3.0;
     public static double farthestBase = 9.75;
 
-    public static double LaunchPower = 1700;
+    public static double LaunchPower = 1998;
     public static double TICKS_PER_REV = 28;
 
     public static double INTAKE_TARGET_VELOCITY = 2300;
@@ -74,7 +77,7 @@ public static double flowerWait = 3;
     public static double OUTTAKE_TARGET_VELOCITY = -2000;
     public static double INTAKE_BURST_SHOT = 2800;
 
-    public static double driveSpeed = 0.9;
+    public static double driveSpeed = 1;
     public static double driveSpeedSlow = 0.34;
     public static double rotateSpeed = 0.4;
     public static double odoSlowSpeedMultiple = 0.47;

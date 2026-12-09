@@ -4,7 +4,6 @@ import static org.firstinspires.ftc.teamcode.subsystems.Constants.*;
 import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.*;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -17,7 +16,7 @@ import org.firstinspires.ftc.teamcode.subsystems.LauncherSubsystemRookieBot;
 import org.firstinspires.ftc.teamcode.subsystems.PinpointDrive;
 import org.firstinspires.ftc.teamcode.subsystems.PoseStorage;
 
-@Autonomous(name="Up Park", group="Red")
+@Autonomous(name="Up Park")
 
 public class RedUpPark extends OpMode {
 
@@ -76,7 +75,7 @@ public class RedUpPark extends OpMode {
                 GoBildaPinpointDriver.EncoderDirection.REVERSED);
         pinpoint.recalibrateIMU();
 
-        pinpoint.setPosition(new Pose2D(DistanceUnit.MM, RED_UP_START_X, RED_UP_START_Y, AngleUnit.DEGREES, RED_UP_START_H));
+        pinpoint.setPosition(new Pose2D(DistanceUnit.MM, UP_START_X, UP_START_Y, AngleUnit.DEGREES, UP_START_H));
         pinpoint.update();
 
         autoState = AutoState.PARK;
@@ -136,7 +135,7 @@ public class RedUpPark extends OpMode {
                 break;
 
             case SHOOT_ALIGN:
-                if (autoDrive.runToPosition(curX,curY,curH,RED_UP_SHOOT_X,RED_UP_SHOOT_Y,RED_UP_SHOOT_H, driveSpeedSlow, rotateSpeed)){
+                if (autoDrive.runToPosition(curX,curY,curH, UP_SHOOT_X, UP_SHOOT_Y, UP_SHOOT_H, driveSpeedSlow, rotateSpeed)){
                     launcherSubsystem.setLauncherVelocity(LAUNCHER_TARGET_VELOCITY);
                     launcherSubsystem.setIntakeVelocity(INTAKE_TARGET_VELOCITY);
                     autoState = AutoState.SHOOT;
@@ -169,7 +168,7 @@ public class RedUpPark extends OpMode {
                 //----------------------------MIDPOINT------------------
 
             case MIDPOINT:
-                if (autoDrive.runToPosition(curX, curY, curH, RED_UP_MIDPOINT_X, RED_UP_MIDPOINT_Y, RED_UP_MIDPOINT_H, driveSpeedSlow, rotateSpeed)) {
+                if (autoDrive.runToPosition(curX, curY, curH, UP_MIDPOINT_X, UP_MIDPOINT_Y, UP_MIDPOINT_H, driveSpeedSlow, rotateSpeed)) {
                     autoState = AutoState.PARK;
                 }
                 break;
@@ -183,30 +182,30 @@ public class RedUpPark extends OpMode {
 
                 //------------------------------END-------------------------
             case PARK:
-                if (autoDrive.runToPosition(curX, curY, curH, RED_UP_PARK_X, RED_UP_PARK_Y, RED_UP_PARK_H, driveSpeedSlow, rotateSpeed)) {
+                if (autoDrive.runToPosition(curX, curY, curH, UP_PARK_X, UP_PARK_Y, UP_PARK_H, driveSpeedSlow, rotateSpeed)) {
                     autoDrive.stop();
                     PoseStorage.currentX = curX;
                     PoseStorage.currentY = curY;
-                    PoseStorage.currentHeading = pinpoint.getHeading(AngleUnit.DEGREES);
+                    PoseStorage.currentHeading = pinpoint.getPosition().getHeading(AngleUnit.DEGREES);
                 }
                 break;
         }
 
         // Debug: show errors and commands
-        double xErr = RED_UP_MIDPOINT_X - curX;
-        double yErr = RED_UP_MIDPOINT_Y - curY;
-        double hErr = RED_UP_MIDPOINT_H - Math.toDegrees(curH);
+        double xErr = UP_MIDPOINT_X - curX;
+        double yErr = UP_MIDPOINT_Y - curY;
+        double hErr = UP_MIDPOINT_H - Math.toDegrees(curH);
         while (hErr > 180) hErr -= 360;
         while (hErr <= -180) hErr += 360;
 
         Pose2D pos = pinpoint.getPosition();
         telemetry.addData("AutoState", autoState);
-        telemetry.addData("X", "%.1f → %.1f (err: %.1f)", curX, RED_UP_MIDPOINT_X, xErr);
-        telemetry.addData("Y (scaled)", "%.1f → %.1f (err: %.1f)", curY, RED_UP_MIDPOINT_Y, yErr);
-        telemetry.addData("X (scaled)", "%.1f → %.1f (err: %.1f)", curX, RED_UP_MIDPOINT_X, xErr);
+        telemetry.addData("X", "%.1f → %.1f (err: %.1f)", curX, UP_MIDPOINT_X, xErr);
+        telemetry.addData("Y (scaled)", "%.1f → %.1f (err: %.1f)", curY, UP_MIDPOINT_Y, yErr);
+        telemetry.addData("X (scaled)", "%.1f → %.1f (err: %.1f)", curX, UP_MIDPOINT_X, xErr);
 
         telemetry.addData("Y (raw)", "%.1f", rawY);
-        telemetry.addData("H", "%.1f → %.1f (err: %.1f)", Math.toDegrees(curH), RED_UP_MIDPOINT_H, hErr);
+        telemetry.addData("H", "%.1f → %.1f (err: %.1f)", Math.toDegrees(curH), UP_MIDPOINT_H, hErr);
         telemetry.update();
     }
 
