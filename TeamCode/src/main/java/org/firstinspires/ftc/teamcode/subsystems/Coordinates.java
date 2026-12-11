@@ -38,7 +38,7 @@ public class Coordinates {
 
     public static double GARDEN_SHOOT_X = 372;
     public static double GARDEN_SHOOT_Y = 1225;
-    public static double GARDEN_SHOOT_H = -48;
+    public static double GARDEN_SHOOT_H = -50;
 
     public static double UP_MIDPOINT_X = 2075;
     public static double UP_MIDPOINT_Y = 1285;

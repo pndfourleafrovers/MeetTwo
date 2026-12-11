@@ -1,8 +1,18 @@
 package org.firstinspires.ftc.teamcode.Auto;
 
-import static org.firstinspires.ftc.teamcode.subsystems.Constants.*;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.*;
-import org.firstinspires.ftc.teamcode.subsystems.PoseStorage;
+import static org.firstinspires.ftc.teamcode.subsystems.Constants.FlowerLeftUp;
+import static org.firstinspires.ftc.teamcode.subsystems.Constants.FlowerRightUp;
+import static org.firstinspires.ftc.teamcode.subsystems.Constants.X_POD_OFFSET;
+import static org.firstinspires.ftc.teamcode.subsystems.Constants.Y_POD_OFFSET;
+import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.DOWN_PARK_H;
+import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.DOWN_PARK_X;
+import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.DOWN_PARK_Y;
+import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.DOWN_START_H;
+import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.DOWN_START_X;
+import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.DOWN_START_Y;
+import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_START_H;
+import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_START_X;
+import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_START_Y;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
@@ -14,11 +24,12 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.teamcode.subsystems.GoBildaPinpointDriver;
 import org.firstinspires.ftc.teamcode.subsystems.LauncherSubsystemRookieBot;
 import org.firstinspires.ftc.teamcode.subsystems.PinpointDrive;
+import org.firstinspires.ftc.teamcode.subsystems.PoseStorage;
 
 @Autonomous(name = "TEMPLATE")
 @Disabled
 
-public class StateMachineTemplate extends OpMode {
+public class StateMachineTemplateDown extends OpMode {
 
     private PinpointDrive autoDrive;
     private GoBildaPinpointDriver pinpoint;
@@ -37,8 +48,8 @@ public class StateMachineTemplate extends OpMode {
         pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.REVERSED,
                 GoBildaPinpointDriver.EncoderDirection.REVERSED);
         pinpoint.recalibrateIMU();
-        pinpoint.setPosition(new Pose2D(DistanceUnit.MM, UP_START_X, UP_START_Y,
-                AngleUnit.DEGREES, UP_START_H));
+        pinpoint.setPosition(new Pose2D(DistanceUnit.MM, DOWN_START_X, DOWN_START_Y,
+                AngleUnit.DEGREES, DOWN_START_H));
         pinpoint.update();
 
         launcher = new LauncherSubsystemRookieBot(hardwareMap);

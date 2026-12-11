@@ -70,9 +70,9 @@ public static double flowerWait = 3;
     public static double LaunchPower = 1998;
     public static double TICKS_PER_REV = 28;
 
-    public static double INTAKE_TARGET_VELOCITY = 2300;
+    public static double INTAKE_TARGET_VELOCITY = 2800;
 
-    public static double TRANSFER_VELOCITY = 2200;
+    public static double TRANSFER_VELOCITY = 2400;
 
     public static double OUTTAKE_TARGET_VELOCITY = -2000;
     public static double INTAKE_BURST_SHOT = 2800;
@@ -84,7 +84,7 @@ public static double flowerWait = 3;
 
     public static double Kp = 0.03;
     public static double TOLERANCE_MM = 15.0;
-    public static double MIN_POWER = 0.12;
+    public static double MIN_POWER = 0.5;
     public static double TOLERANCE_DEGREES = 2.0;
 
     public static double DRIVE_P = 0.00071; //  applies power based on distance - increase until bot moves past target
@@ -111,9 +111,9 @@ public static double flowerWait = 3;
     public static double hatchHoldOpen = 1.25;
 
     public static double FlowerLeftUp = 0.50;
-    public static double FlowerRightUp = 0.07;
+    public static double FlowerRightUp = 0.05;
     public static double FlowerLeftDown = 0.16;
-    public static double FlowerRightDown = 0.59;
+    public static double FlowerRightDown = 0.4;
 
 }
 
