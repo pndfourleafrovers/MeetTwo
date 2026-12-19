@@ -33,6 +33,7 @@ import org.firstinspires.ftc.teamcode.subsystems.PinpointDrive;
 import org.firstinspires.ftc.teamcode.subsystems.PoseStorage;
 
 @Autonomous(name = "PARK UP MATCH")
+@Disabled
 
 public class ParkMatch extends OpMode {
 

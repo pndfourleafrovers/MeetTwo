@@ -5,6 +5,7 @@ import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.*;
 import org.firstinspires.ftc.teamcode.subsystems.PoseStorage;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
@@ -15,6 +16,7 @@ import org.firstinspires.ftc.teamcode.subsystems.LauncherSubsystemRookieBot;
 import org.firstinspires.ftc.teamcode.subsystems.PinpointDrive;
 
 @Autonomous(name = "Up Garden")
+@Disabled
 public class UpGarden extends OpMode {
 
     private PinpointDrive autoDrive;
@@ -56,8 +58,6 @@ public class UpGarden extends OpMode {
                 .add(s.driveToSlow("Garden", UP_GARDEN_X, UP_GARDEN_Y, UP_GARDEN_H))
                 .add(s.pause(waitTime))
                 .add(s.driveTo("Back Up", UP_STRAFE_X, UP_STRAFE_Y, UP_STRAFE_H))
-                //.add(s.driveToSlow("Garden Take Two", RED_UP_GARDEN_X, RED_UP_GARDEN_Y, RED_UP_GARDEN_H))
-
 
                 .add(s.driveTo("Midpoint", UP_PARK_X, UP_PARK_Y, UP_PARK_H))
                 .add(s.intakeOff())

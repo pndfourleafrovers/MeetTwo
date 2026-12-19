@@ -4,6 +4,7 @@ import static org.firstinspires.ftc.teamcode.subsystems.Constants.*;
 import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.*;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -19,6 +20,7 @@ import org.firstinspires.ftc.teamcode.subsystems.PoseStorage;
 
 
 @Autonomous(name="Down Park")
+@Disabled
 
 public class RedDownPark extends OpMode {
 

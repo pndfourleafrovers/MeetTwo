@@ -14,6 +14,7 @@ public class Constants {
     public static double Y_POD_OFFSET = -6.375; //inches  was -7
 
     public static double waitTime = .5;
+    public static double VoltageWait = 7.5;
 
  /*   public double kP = 0.0001;
     public double kD = 0.0;
@@ -39,7 +40,7 @@ public class Constants {
 
 public static double turretAimKP = 0.00065;
 
-public static double flowerWait = 3;
+public static double flowerWait = 5;
     public static final double TurretMax = 1.0;
     public static final double TurretMid = 0.5;
     public static final double TurretMin = 0.0;

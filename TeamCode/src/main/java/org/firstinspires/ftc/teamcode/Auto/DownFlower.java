@@ -5,6 +5,7 @@ import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.*;
 import org.firstinspires.ftc.teamcode.subsystems.PoseStorage;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
@@ -15,6 +16,7 @@ import org.firstinspires.ftc.teamcode.subsystems.LauncherSubsystemRookieBot;
 import org.firstinspires.ftc.teamcode.subsystems.PinpointDrive;
 
 @Autonomous(name = "Down Flower", group = "Red")
+@Disabled
 public class DownFlower extends OpMode {
 
     private PinpointDrive autoDrive;

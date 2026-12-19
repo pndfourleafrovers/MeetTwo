@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.Auto;
 
 import static org.firstinspires.ftc.teamcode.subsystems.Constants.FlowerLeftUp;
 import static org.firstinspires.ftc.teamcode.subsystems.Constants.FlowerRightUp;
+import static org.firstinspires.ftc.teamcode.subsystems.Constants.VoltageWait;
 import static org.firstinspires.ftc.teamcode.subsystems.Constants.X_POD_OFFSET;
 import static org.firstinspires.ftc.teamcode.subsystems.Constants.Y_POD_OFFSET;
 import static org.firstinspires.ftc.teamcode.subsystems.Constants.waitTime;
@@ -17,6 +18,7 @@ import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.GARDEN_SHOOT
 import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_GARDEN_H;
 import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_GARDEN_X;
 import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_GARDEN_Y;
+import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_MIDPOINT_H;
 import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_MIDPOINT_X;
 import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_MIDPOINT_Y;
 import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_PARK_H;
@@ -45,6 +47,7 @@ import org.firstinspires.ftc.teamcode.subsystems.PinpointDrive;
 import org.firstinspires.ftc.teamcode.subsystems.PoseStorage;
 
 @Autonomous(name = "High Voltage Auto")
+@Disabled
 
 public class HighVoltageAuto extends OpMode {
 
@@ -83,12 +86,13 @@ public class HighVoltageAuto extends OpMode {
                 .add(s.sideFlower())
                 .add(s.intakeOff())
                 .add(s.driveTo("Flower Shoot", GARDEN_SHOOT_X, GARDEN_SHOOT_Y, GARDEN_SHOOT_H))
+                .add(s.pause(VoltageWait))
                 .add(s.shoot())
-                .add(s.garden())
-                .add(s.driveTo("Garden Backup",GARDEN_BACKUP_X, GARDEN_BACKUP_Y, GARDEN_BACKUP_H))
-                .add(s.driveTo("Garden Shoot", GARDEN_SHOOT_X, GARDEN_SHOOT_Y, GARDEN_SHOOT_H))
-                .add(s.shoot())
-                .add(s.driveTo("Park", UP_PARK_X, UP_PARK_Y, UP_PARK_H))
+               // .add(s.garden())
+               // .add(s.driveTo("Garden Backup",GARDEN_BACKUP_X, GARDEN_BACKUP_Y, GARDEN_BACKUP_H))
+               // .add(s.driveTo("Garden Shoot", GARDEN_SHOOT_X, GARDEN_SHOOT_Y, GARDEN_SHOOT_H))
+                //.add(s.shoot())
+                .add(s.driveTo("Park", UP_PARK_X, UP_PARK_Y,UP_PARK_H))
                 .add(s.savePoseAndStop());
     }
 //16 seconds
