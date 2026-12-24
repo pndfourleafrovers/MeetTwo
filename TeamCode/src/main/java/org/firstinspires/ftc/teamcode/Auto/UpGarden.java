@@ -16,7 +16,6 @@ import org.firstinspires.ftc.teamcode.subsystems.LauncherSubsystemRookieBot;
 import org.firstinspires.ftc.teamcode.subsystems.PinpointDrive;
 
 @Autonomous(name = "Up Garden")
-@Disabled
 public class UpGarden extends OpMode {
 
     private PinpointDrive autoDrive;

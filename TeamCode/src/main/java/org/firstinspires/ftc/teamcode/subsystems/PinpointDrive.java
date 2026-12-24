@@ -48,7 +48,7 @@ public class PinpointDrive {
     private final double TOLERANCE_MM = 15.0;
     private final double TOLERANCE_DEGREES = 2.0;
 
-    private final double MIN_POWER = 0.15; // keeps bot moving slowly when near target - should allow for more accurate movements. Increase if short, decrease if movement isn't fluid
+    //private final double MIN_POWER = MIN_POWER; // keeps bot moving slowly when near target - should allow for more accurate movements. Increase if short, decrease if movement isn't fluid
 
 
     public PinpointDrive(HardwareMap hardwareMap) {

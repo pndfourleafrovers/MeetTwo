@@ -13,8 +13,8 @@ The servos are configured for 300 degrees of travel (not 360), so setPosition(0.
 Controls (gamepad1):
   dpad up / down  - jog the selected servo(s) by the current step (up = +, down = -)
   left bumper     - toggle step size: fine 0.01 (~3 deg) <-> coarse 0.05 (~15 deg)
-  x               - select ServoFront only
-  b               - select ServoBack only
+  x               - select ServoRight only
+  b               - select ServoLeft only
   y               - select BOTH (jog moves them together, same direction)
   a               - snap both servos to 0.50 (center / known reference)
  */
@@ -26,12 +26,12 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Servo;
 
-@Disabled
+
 @TeleOp(name = "TurretServoTuning", group = "tuning")
 public class TurretServoTuning extends LinearOpMode {
 
     // Which servo(s) the jog controls move.
-    private enum Selection { BOTH, FRONT, BACK }
+    private enum Selection { BOTH, RIGHT, LEFT }
 
     // Servos are configured for 300 deg of travel, so position 0.0..1.0 => 0..300 deg.
     private static final double SERVO_RANGE_DEGREES = 300.0;
@@ -40,12 +40,12 @@ public class TurretServoTuning extends LinearOpMode {
     private static final double COARSE_STEP = 0.05; // ~15 deg
     private static final double CENTER = 0.5;
 
-    private Servo ServoFront = null;
-    private Servo ServoBack = null;
+    private Servo ServoRight = null;
+    private Servo ServoLeft = null;
 
     // Commanded positions (start centered). Always clamped to [0.0, 1.0].
-    private double posFront = CENTER;
-    private double posBack = CENTER;
+    private double posRight = CENTER;
+    private double posLeft = CENTER;
 
     private Selection selected = Selection.BOTH;
     private double step = FINE_STEP;
@@ -62,12 +62,12 @@ public class TurretServoTuning extends LinearOpMode {
     @Override
     public void runOpMode() {
 
-        ServoFront = hardwareMap.get(Servo.class, "ServoFront");
-        ServoBack = hardwareMap.get(Servo.class, "ServoBack");
+        ServoRight = hardwareMap.get(Servo.class, "Turret_right_servo");
+        ServoLeft = hardwareMap.get(Servo.class, "Turret_left_servo");
 
         // Apply the starting (centered) positions before start.
-        ServoFront.setPosition(posFront);
-        ServoBack.setPosition(posBack);
+        ServoRight.setPosition(posRight);
+        ServoLeft.setPosition(posLeft);
 
         telemetry.addData("Status", "Initialized - press PLAY");
         telemetry.update();
@@ -85,8 +85,8 @@ public class TurretServoTuning extends LinearOpMode {
             boolean a = gamepad1.a;
 
             // Selection changes
-            if (x && !prevX) selected = Selection.FRONT;
-            if (b && !prevB) selected = Selection.BACK;
+            if (x && !prevX) selected = Selection.RIGHT;
+            if (b && !prevB) selected = Selection.LEFT;
             if (y && !prevY) selected = Selection.BOTH;
 
             // Step size toggle
@@ -96,8 +96,8 @@ public class TurretServoTuning extends LinearOpMode {
 
             // Center snap (both servos)
             if (a && !prevA) {
-                posFront = CENTER;
-                posBack = CENTER;
+                posRight = CENTER;
+                posLeft = CENTER;
             }
 
             // Jog the selected servo(s)
@@ -114,18 +114,18 @@ public class TurretServoTuning extends LinearOpMode {
             prevA = a;
 
             // ----- Apply positions (clamped) -----
-            posFront = clamp(posFront);
-            posBack = clamp(posBack);
-            ServoFront.setPosition(posFront);
-            ServoBack.setPosition(posBack);
+            posRight = clamp(posRight);
+            posLeft = clamp(posLeft);
+            ServoRight.setPosition(posRight);
+            ServoLeft.setPosition(posLeft);
 
             // ----- Telemetry -----
-            telemetry.addData("Controls", "dpad=jog  LB=step  x=Front b=Back y=Both  a=center");
+            telemetry.addData("Controls", "dpad=jog  LB=step  x=Right b=Left y=Both  a=center");
             telemetry.addData("Selected", selected);
             telemetry.addData("Step", "%.2f  (~%.1f deg)", step, step * SERVO_RANGE_DEGREES);
             telemetry.addLine();
-            telemetry.addData("ServoFront", "pos %.3f   (~%.1f deg)", posFront, posFront * SERVO_RANGE_DEGREES);
-            telemetry.addData("ServoBack", "pos %.3f   (~%.1f deg)", posBack, posBack * SERVO_RANGE_DEGREES);
+            telemetry.addData("ServoRight", "pos %.3f   (~%.1f deg)", posRight, posRight * SERVO_RANGE_DEGREES);
+            telemetry.addData("ServoLeft", "pos %.3f   (~%.1f deg)", posLeft, posLeft * SERVO_RANGE_DEGREES);
             telemetry.update();
         }
     }
@@ -133,16 +133,16 @@ public class TurretServoTuning extends LinearOpMode {
     /** Applies a delta to whichever servo(s) are currently selected. */
     private void jogSelected(double delta) {
         switch (selected) {
-            case FRONT:
-                posFront += delta;
+            case RIGHT:
+                posRight += delta;
                 break;
-            case BACK:
-                posBack += delta;
+            case LEFT:
+                posLeft += delta;
                 break;
             case BOTH:
             default:
-                posFront += delta;
-                posBack += delta;
+                posRight += delta;
+                posLeft += delta;
                 break;
         }
     }
