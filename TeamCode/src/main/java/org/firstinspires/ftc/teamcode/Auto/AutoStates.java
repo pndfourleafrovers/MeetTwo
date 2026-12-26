@@ -9,7 +9,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.Auto.AutoStateMachine.State;
 import org.firstinspires.ftc.teamcode.subsystems.GoBildaPinpointDriver;
-import org.firstinspires.ftc.teamcode.subsystems.LauncherSubsystemRookieBot;
+import org.firstinspires.ftc.teamcode.subsystems.LauncherSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.PinpointDrive;
 import org.firstinspires.ftc.teamcode.subsystems.PoseStorage;
 
@@ -17,9 +17,9 @@ public class AutoStates {
 
     private final PinpointDrive drive;
     private final GoBildaPinpointDriver pinpoint;
-    private final LauncherSubsystemRookieBot launcher;
+    private final LauncherSubsystem launcher;
 
-    public AutoStates(PinpointDrive drive, GoBildaPinpointDriver pinpoint, LauncherSubsystemRookieBot launcher){
+    public AutoStates(PinpointDrive drive, GoBildaPinpointDriver pinpoint, LauncherSubsystem launcher){
         this.drive = drive;
         this.pinpoint = pinpoint;
         this.launcher = launcher;
@@ -40,25 +40,25 @@ public class AutoStates {
 //---------------action states - no timing required----------------
 // to use: .add(s.StateName())
 
-    public State launcherOn() {return action("Launcher ON", () -> launcher.setLauncherVelocity(TELE_CLOSE_LAUNCH));}
+    public State launcherOn() {return action("Launcher ON", () -> launcher.setLauncherVelocity(LAUNCH_CLOSE));}
     public State launcherOff() {return action("Launcher Off", () -> launcher.setLauncherVelocity(0));}
 
-    public State transferOn() {return action("Transfer ON", () -> launcher.setTransferVelocity(TRANSFER_VELOCITY));}
-    public State transferOff() {return action("Transfer OFF", () -> launcher.setTransferVelocity(0));}
-    public State intakeOn()    { return action("Intake ON",  () -> launcher.setIntakeVelocity(INTAKE_TARGET_VELOCITY));}
-    public State intakeOff()   { return action("Intake OFF", () -> launcher.setIntakeVelocity(0));}   
+    public State transferOn() {return action("Transfer ON", () -> launcher.setTransferPower(POWER_TRANSFER));}
+    public State transferOff() {return action("Transfer OFF", () -> launcher.setTransferPower(0));}
+    public State intakeOn()    { return action("Intake ON",  () -> launcher.setIntakePower(POWER_INTAKE));}
+    public State intakeOff()   { return action("Intake OFF", () -> launcher.setIntakePower(0));}
     
     public State flowerUp() {
         return action("Flower Up", () -> {
-            launcher.flowerLeftUp(FlowerLeftUp);
-            launcher.flowerRightUp(FlowerRightUp);
+            launcher.flowerLeftUp(servoFlowerLeftUp);
+            launcher.flowerRightUp(servoFlowerRightUp);
         });
     }
 
     public State flowerDown() {
         return action("Flower Down", () -> {
-            launcher.flowerLeftDown(FlowerLeftDown);
-            launcher.flowerRightDown(FlowerRightDown);
+            launcher.flowerLeftDown(servoFlowerLeftDown);
+            launcher.flowerRightDown(servoFlowerRightDown);
         });
     }
 
@@ -109,7 +109,7 @@ public class AutoStates {
                 double curH = pinpoint.getPosition().getHeading(AngleUnit.RADIANS);
 
             //Goes to position - If successful or stuck, it passes on to next step
-                if (drive.runToPosition(curX, curY, curH, xMm, yMm, headingDeg, speed, rotateSpeed)){
+                if (drive.runToPosition(curX, curY, curH, xMm, yMm, headingDeg, speed, SPEED_ROTATE)){
                     return true;
                 }
 
@@ -130,11 +130,11 @@ public class AutoStates {
 
         }
     public State driveTo(String name, double xMm, double yMm, double headingDeg) {
-        return driveTo(name, xMm, yMm, headingDeg, driveSpeed);
+        return driveTo(name, xMm, yMm, headingDeg, SPEED_DRIVE);
     }
 
     public State driveToSlow(String name, double xMm, double yMm, double headingDeg) {
-        return driveTo(name, xMm, yMm, headingDeg, driveSpeedSlow);
+        return driveTo(name, xMm, yMm, headingDeg, SPEED_SLOW_DRIVE);
     }
 
     public State driveNear(String name, double x, double y, double h) {
@@ -158,12 +158,12 @@ public class AutoStates {
 
                 // distance still to go toward the real point
                 double remaining = (x - curX) * dirX + (y - curY) * dirY;
-                if (remaining <= PASS_RADIUS) return true;
+                if (remaining <= AUTO_PASS_RADIUS) return true;
 
                 drive.runToPosition(curX, curY, curH,
-                        x + dirX * PASS_LOOKAHEAD, y + dirY * PASS_LOOKAHEAD, h,
-                        driveSpeed, rotateSpeed);
-                return timer.seconds() > PASS_TIMEOUT;
+                        x + dirX * AUTO_PASS_LOOKAHEAD, y + dirY * AUTO_PASS_LOOKAHEAD, h,
+                        SPEED_DRIVE, SPEED_ROTATE);
+                return timer.seconds() > AUTO_PASS_TIMEOUT;
             }
             // no end() with drive.stop(), so the robot keeps moving
         };
@@ -186,21 +186,21 @@ public State shoot() {
         @Override public boolean run() {
             if (!hatchIsOpen) {
                 if (launcher.isLauncherReady() && timer.seconds() > TIME_BETWEEN_SHOTS) {
-                    launcher.setTransferVelocity(TRANSFER_VELOCITY);
-                    launcher.setIntakeVelocity(INTAKE_TARGET_VELOCITY);
+                    launcher.setTransferPower(POWER_TRANSFER);
+                    launcher.setIntakePower(POWER_INTAKE);
                     launcher.hatchOpen();
                     hatchIsOpen = true;
                     timer.reset();
                 }
                 return false;
             }
-            return timer.seconds() >= hatchHoldOpen;
+            return timer.seconds() >= timerHatchHoldOpen;
         }
 
         @Override public void end() {
             launcher.hatchClosed();
-            launcher.setTransferVelocity(0);
-            launcher.setIntakeVelocity(0);
+            launcher.setTransferPower(0);
+            launcher.setIntakePower(0);
         }
     };
 }

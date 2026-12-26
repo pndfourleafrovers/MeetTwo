@@ -1,12 +1,9 @@
 package org.firstinspires.ftc.teamcode.Auto;
 
-import static org.firstinspires.ftc.teamcode.subsystems.Constants.FlowerLeftUp;
-import static org.firstinspires.ftc.teamcode.subsystems.Constants.FlowerRightUp;
+import static org.firstinspires.ftc.teamcode.subsystems.Constants.servoFlowerLeftUp;
+import static org.firstinspires.ftc.teamcode.subsystems.Constants.servoFlowerRightUp;
 import static org.firstinspires.ftc.teamcode.subsystems.Constants.X_POD_OFFSET;
 import static org.firstinspires.ftc.teamcode.subsystems.Constants.Y_POD_OFFSET;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.DOWN_PARK_H;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.DOWN_PARK_X;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.DOWN_PARK_Y;
 import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.DOWN_SHOOT_H;
 import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.DOWN_SHOOT_X;
 import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.DOWN_SHOOT_Y;
@@ -28,7 +25,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.teamcode.subsystems.GoBildaPinpointDriver;
-import org.firstinspires.ftc.teamcode.subsystems.LauncherSubsystemRookieBot;
+import org.firstinspires.ftc.teamcode.subsystems.LauncherSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.PinpointDrive;
 import org.firstinspires.ftc.teamcode.subsystems.PoseStorage;
 
@@ -39,7 +36,7 @@ public class ParkMatch extends OpMode {
 
     private PinpointDrive autoDrive;
     private GoBildaPinpointDriver pinpoint;
-    private LauncherSubsystemRookieBot launcher;
+    private LauncherSubsystem launcher;
 
     private final AutoStateMachine machine = new AutoStateMachine();
 
@@ -58,9 +55,9 @@ public class ParkMatch extends OpMode {
                 AngleUnit.DEGREES, UP_START_H));
         pinpoint.update();
 
-        launcher = new LauncherSubsystemRookieBot(hardwareMap);
-        launcher.flowerLeftUp(FlowerLeftUp);
-        launcher.flowerRightUp(FlowerRightUp);
+        launcher = new LauncherSubsystem(hardwareMap);
+        launcher.flowerLeftUp(servoFlowerLeftUp);
+        launcher.flowerRightUp(servoFlowerRightUp);
 
         //used to add steps
         AutoStates s = new AutoStates(autoDrive, pinpoint, launcher);

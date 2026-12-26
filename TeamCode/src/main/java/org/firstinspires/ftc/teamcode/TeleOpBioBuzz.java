@@ -4,8 +4,8 @@ package org.firstinspires.ftc.teamcode;
 import static org.firstinspires.ftc.teamcode.subsystems.Constants.*;
 import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.*;
 //import com.bylazar.configurables.annotations.Configurable;
-//import com.bylazar.telemetry.PanelsTelemetry;
-//import com.bylazar.telemetry.TelemetryManager;
+import com.bylazar.telemetry.PanelsTelemetry;
+import com.bylazar.telemetry.TelemetryManager;
 import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -13,8 +13,9 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 //import org.firstinspires.ftc.teamcode.subsystems.AprilTagWebcam;
 import org.firstinspires.ftc.teamcode.subsystems.DrivetrainSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.TurretSubsystem;
 //import org.firstinspires.ftc.teamcode.subsystems.LauncherSubsystem;
-import org.firstinspires.ftc.teamcode.subsystems.LauncherSubsystemRookieBot;
+import org.firstinspires.ftc.teamcode.subsystems.LauncherSubsystem;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
@@ -31,16 +32,18 @@ public class TeleOpBioBuzz extends LinearOpMode {
     //Declares DrivetrainSubsystem to handle motor functions
     private DrivetrainSubsystem drivetrain = null;
     // private AprilTagWebcam aprilTagWebcam;
-    //private TelemetryManager panelsTelemetry = PanelsTelemetry.INSTANCE.getTelemetry();
-    private LauncherSubsystemRookieBot launcherSubsystemRookieBot;
+    private TelemetryManager panelsTelemetry;
+    private LauncherSubsystem launcherSubsystem;
+
+    private TurretSubsystem turretSubsystem;
 
     //------------------------------Variables----------------------------
     //initializes variables
     private boolean slowMode = false;
     private double powerMultiplier = 1.0;
-    private double minVelocity = TELE_CLOSE_MIN_LAUNCH;
+    private double minVelocity = LAUNCH_CLOSE_MIN;
     private boolean manualPowerOverride = true;
-    private double autoLaunchPower = LaunchPower;
+    private double autoLaunchPower = LAUNCH_INIT;
     private boolean flowerArm = false;
 
 
@@ -50,7 +53,7 @@ public class TeleOpBioBuzz extends LinearOpMode {
     private ElapsedTime hatchTimer = new ElapsedTime();
     private boolean burstFeeding = false;
 
-    private boolean intakeAsstToggle = true;
+    private boolean transferToggle = true;
 
     private double[] bearingHistory = new double[5];
     private int bearingIndex = 0;
@@ -63,9 +66,11 @@ public class TeleOpBioBuzz extends LinearOpMode {
     public void runOpMode() {
 
         drivetrain = new DrivetrainSubsystem(hardwareMap);
-        launcherSubsystemRookieBot = new LauncherSubsystemRookieBot(hardwareMap);
-        launcherSubsystemRookieBot.flowerLeftUp(FlowerLeftUp);
-        launcherSubsystemRookieBot.flowerRightUp(FlowerRightUp);
+        launcherSubsystem = new LauncherSubsystem(hardwareMap);
+        turretSubsystem = new TurretSubsystem(hardwareMap);
+        launcherSubsystem.flowerLeftUp(servoFlowerLeftUp);
+        launcherSubsystem.flowerRightUp(servoFlowerRightUp);
+
 
         //aprilTagWebcam = new AprilTagWebcam();
         //aprilTagWebcam.init(hardwareMap, telemetry);
@@ -89,14 +94,16 @@ public class TeleOpBioBuzz extends LinearOpMode {
         pinpoint.setPosition(new Pose2D(DistanceUnit.MM, PoseStorage.currentX, PoseStorage.currentY,
             AngleUnit.DEGREES, PoseStorage.currentHeading));
 
+        panelsTelemetry = PanelsTelemetry.INSTANCE.getTelemetry();
+
         waitForStart();
         // launcherSubsystemRookieBot.setHatchVelocity(0);
+        turretSubsystem.centerTurret();
 
 
         // run until the end of the match (driver presses STOP)
         while (opModeIsActive()) {
-            //launcherSubsystem.setIntakeAsstPower(1.0);
-            //launcherSubsystem.setIntakeAsstTwoPower(1.0);
+
 
 //------------------------------------------------------------GAMEPAD-1-----------------------
 
@@ -190,18 +197,23 @@ public class TeleOpBioBuzz extends LinearOpMode {
             double targetHeading = Math.toDegrees(Math.atan2(dy, dx)) + AIM_ODO_OFFSET;
 
             double aimError = targetHeading - pinpoint.getPosition().getHeading(AngleUnit.DEGREES);
-            while (aimError > 180)   aimError -= 360;
+            while (aimError > 180) aimError -= 360;
             while (aimError <= -180) aimError += 360;
 
+            turretSubsystem.aimAtAngle(aimError);
+
+
+/*
             if (gamepad1.right_bumper) {
                 if (Math.abs(aimError) <= AIM_ODO_TOLERANCE) {
-                    turn = 0;
+                    turretSubsystem.aimAtAngle(aimError);
                 } else {
-                    double power = Math.abs(aimError) * AIM_ODO_KP;
-                    power = Math.max(AIM_ODO_MIN, Math.min(AIM_ODO_MAX, power));
-                    turn = Math.signum(aimError) * power;
+                    turretSubsystem.centerTurret();
                 }
             }
+*/
+
+
 
 
             double maxDriveSpeed = 1.0;
@@ -232,7 +244,7 @@ public class TeleOpBioBuzz extends LinearOpMode {
             if (gamepad1.left_bumper) {
                 if (!slowMode) {
                     slowMode = true;
-                    powerMultiplier = odoSlowSpeedMultiple; // was 0.3, 0.2
+                    powerMultiplier = teleSlowSpeedMultiple; // was 0.3, 0.2
                 }
             } else {
                 if (slowMode) {
@@ -243,77 +255,35 @@ public class TeleOpBioBuzz extends LinearOpMode {
 
 
             if (gamepad1.xWasPressed()) {
-                launcherSubsystemRookieBot.flowerLeftDown(flowerArm ? FlowerLeftUp:FlowerLeftDown);
-                launcherSubsystemRookieBot.flowerRightDown(flowerArm ?FlowerRightUp:FlowerRightDown);
-                   flowerArm = !flowerArm;
+                launcherSubsystem.flowerLeftDown(flowerArm ? servoFlowerLeftUp : servoFlowerLeftDown);
+                launcherSubsystem.flowerRightDown(flowerArm ? servoFlowerRightUp : servoFlowerRightDown);
+                flowerArm = !flowerArm;
             }
 
             drivetrain.setMotorPower(leftFrontPower * powerMultiplier, rightFrontPower * powerMultiplier, leftBackPower * powerMultiplier, rightBackPower * powerMultiplier);
 
             if (gamepad1.right_trigger > 0) {
-                launcherSubsystemRookieBot.setIntakeVelocity(INTAKE_TARGET_VELOCITY);
-                launcherSubsystemRookieBot.setTransferVelocity(TRANSFER_VELOCITY);
+                launcherSubsystem.setIntakePower(POWER_INTAKE);
+                launcherSubsystem.setTransferPower(POWER_TRANSFER);
             } else if (gamepad1.left_trigger > 0) {
-                launcherSubsystemRookieBot.setIntakeVelocity(OUTTAKE_TARGET_VELOCITY);
+                launcherSubsystem.setIntakePower(POWER_OUTTAKE);
             } else if (gamepad2.x) {
-                launcherSubsystemRookieBot.setIntakeVelocity(INTAKE_TARGET_VELOCITY);
-                launcherSubsystemRookieBot.setTransferVelocity(TRANSFER_VELOCITY);
+                launcherSubsystem.setIntakePower(POWER_INTAKE);
+                launcherSubsystem.setTransferPower(POWER_TRANSFER);
             } else {
-                launcherSubsystemRookieBot.setIntakeVelocity(0);
-                launcherSubsystemRookieBot.setTransferVelocity(0);
+                launcherSubsystem.setIntakePower(0);
+                launcherSubsystem.setTransferPower(0);
             }
 
             //---------------------------------------GAMEPAD-2-----------------------
 
             if (gamepad2.x) {
-                launcherSubsystemRookieBot.hatchOpen();
+                launcherSubsystem.hatchOpen();
             } else {
-                launcherSubsystemRookieBot.hatchClosed();
+                launcherSubsystem.hatchClosed();
             }
 
-          /*  if (gamepad1.rightTriggerWasReleased() || gamepad2.xWasReleased()) {
-                launcherSubsystemRookieBot.setTransferVelocity(0);
-            } */
 
-           /* else if (burstShotsRemaining > 0) {
-                launcherSubsystemRookieBot.setIntakeVelocity(INTAKE_TARGET_VELOCITY);
-            } else if (outTakeTimer.seconds() < OUTTAKE_TIME) {
-                launcherSubsystemRookieBot.setIntakeVelocity(OUTTAKE_VELOCITY);
-            } else {
-                // Stop everything
-                launcherSubsystemRookieBot.setIntakeVelocity(0);
-                //IntakeAsst.setPower(0);
-            } */
-
-           /*  if(gamepad2.aWasPressed()){
-                burstShotsRemaining = 3;
-                burstLaunchTimer.reset();
-                burstFeeding = false;
-                launcherSubsystem.setIntakeAsstPower(1.0);
-                intakeAsstToggle = true;
-                launcherSubsystem.setIntakeVelocity(INTAKE_TARGET_VELOCITY);
-            }
-
-            if(burstShotsRemaining > 0){
-                if(!burstFeeding){
-                    if(launcherSubsystem.getLauncherVelocity() >= minVelocity && burstLaunchTimer.seconds() > TIME_BETWEEN_SHOTS){
-                        launcherSubsystem.setLauncherVelocity(autoLaunchPower);
-                        launcherSubsystem.liftUp();
-                        burstFeederTimer.reset();
-                        burstFeeding = true;
-                    }
-                } else{
-                    if (burstFeederTimer.seconds()>LIFT_TIME){
-                        launcherSubsystem.liftDown();
-                        burstShotsRemaining--;
-                        burstLaunchTimer.reset();
-                        burstFeeding = false;
-                        if(burstShotsRemaining == 0){
-                            launcherSubsystem.setIntakeVelocity(0);
-                        }
-                    }
-                }
-            } */
 /*
 
             double distanceFeet = -1;
@@ -347,11 +317,11 @@ public class TeleOpBioBuzz extends LinearOpMode {
                  */
 
 
-                //compares calculated power with max power. sets to lower number
+            //compares calculated power with max power. sets to lower number
 
 
-                //  double t = Math.sqrt((distanceFeet - nearestBase) / (farthestBase - nearestBase));
-                //  autoLaunchPower = TELE_CLOSE_LAUNCH + t * (FAR_LAUNCH_POWER - TELE_CLOSE_LAUNCH);
+            //  double t = Math.sqrt((distanceFeet - nearestBase) / (farthestBase - nearestBase));
+            //  autoLaunchPower = TELE_CLOSE_LAUNCH + t * (FAR_LAUNCH_POWER - TELE_CLOSE_LAUNCH);
 
            /* } else {
                 if (burstShotsRemaining == 0) {
@@ -359,68 +329,70 @@ public class TeleOpBioBuzz extends LinearOpMode {
                 }
             } */
 
-                if (gamepad2.left_trigger > 0) {
-                    launcherSubsystemRookieBot.setLauncherVelocity(LaunchPower);
-                } else {
-                    launcherSubsystemRookieBot.setLauncherVelocity(0);
-                }
+            if (gamepad2.left_trigger > 0) {
+                launcherSubsystem.setLauncherVelocity(LAUNCH_INIT);
+            } else {
+                launcherSubsystem.setLauncherVelocity(0);
+            }
 
-                if (gamepad2.dpad_up) {
-                    LaunchPower = FAR_LAUNCH_POWER;
-                    minVelocity = FAR_MIN_VELOCITY;
-                } else if (gamepad2.dpad_left) {
-                    LaunchPower = MID_LAUNCH_POWER;
-                    minVelocity = MID_MIN_VELOCITY;
-                } else if (gamepad2.dpad_down) {
-                    LaunchPower = TELE_CLOSE_LAUNCH;
-                    minVelocity = TELE_CLOSE_MIN_LAUNCH;
-                }
+            if (gamepad2.dpad_up) {
+                LAUNCH_INIT = LAUNCH_FAR;
+                minVelocity = LAUNCH_FAR_MIN;
+            } else if (gamepad2.dpad_left) {
+                LAUNCH_INIT = LAUNCH_MID;
+                minVelocity = LAUNCH_MID_MIN;
+            } else if (gamepad2.dpad_down) {
+                LAUNCH_INIT = LAUNCH_CLOSE;
+                minVelocity = LAUNCH_CLOSE_MIN;
+            }
 //---------------------------------------------------------Telemetry-------------------------------
-                //Figure RPM
-                //Launcher
-                double launcherVelocity = launcherSubsystemRookieBot.getLauncherVelocity();
-                double launchAsstVelocity = launcherSubsystemRookieBot.getLaunchAsstVelocity();
-                double intakeVelocity = launcherSubsystemRookieBot.getIntakeVelocity();
-                //Launcher
-                double launcherPRM = (launcherVelocity / TICKS_PER_REV) * 60;
-                double launchAsstRPM = (launchAsstVelocity / TICKS_PER_REV) * 60;
-                //Intake
-                double intakeRPM = (intakeVelocity / TICKS_PER_REV) * 60;
+            //Figure RPM
+            //Launcher
+            double launcherVelocity = launcherSubsystem.getLauncherVelocity();
+            double launchAsstVelocity = launcherSubsystem.getTransferPower();
+            double intakeVelocity = launcherSubsystem.getIntakePower();
+            //Launcher
+            double launcherPRM = (launcherVelocity / TICKS_PER_REV) * 60;
+            double launchAsstRPM = (launchAsstVelocity / TICKS_PER_REV) * 60;
+            //Intake
+            double intakeRPM = (intakeVelocity / TICKS_PER_REV) * 60;
 
-                //Raw Speed
-                //Drive
-                //Launcher
-                telemetry.addData("-----------Launch Distance", "");
-                //telemetry.addData("Goal Distance Feet","%2f",distanceFeet == -1 ? 0.0:distanceFeet);
-                telemetry.addData("Auto Launch Power", "%2f", autoLaunchPower);
-                telemetry.addData("Manual Override", manualPowerOverride ? "ON" : "OFF");
-                telemetry.addData("Launcher", "%2f", launcherVelocity);
-                telemetry.addData("Launch Asst", "%2f", launchAsstVelocity);
-                //panelsTelemetry.addData("Launcher Velocity", launcherVelocity);
-                //panelsTelemetry.addData("Launch Asst Velocity", launchAsstVelocity);
-                //Intake
+            //Raw Speed
+            //Drive
+            //Launcher
+            telemetry.addData("-----------Launch Distance", "");
+            //telemetry.addData("Goal Distance Feet","%2f",distanceFeet == -1 ? 0.0:distanceFeet);
+            telemetry.addData("Auto Launch Power", "%2f", autoLaunchPower);
+            telemetry.addData("Manual Override", manualPowerOverride ? "ON" : "OFF");
+            telemetry.addData("Launcher", "%2f", launcherVelocity);
+            telemetry.addData("Launch Asst", "%2f", launchAsstVelocity);
+            //panelsTelemetry.addData("Launcher Velocity", launcherVelocity);
+            //panelsTelemetry.addData("Launch Asst Velocity", launchAsstVelocity);
+            //Intake
 
 
-                //RPM
-                //Drive
-                telemetry.addData("-----RPM----", "");
-                //Launcher
-                telemetry.addData("LaunchLeft RPM", "%2f", launcherPRM);
-                telemetry.addData("LaunchRight RPM", "%2f", launchAsstRPM);
-                //Intake
-                telemetry.addData("Actual Intake Velocity", "%2f", launcherSubsystemRookieBot.getIntakeVelocity());
-                telemetry.addData("Expected Intake Velocity", INTAKE_TARGET_VELOCITY);
+            //RPM
+            //Drive
+            //telemetry.addData("-----RPM----", "");
+            //Launcher
+            //telemetry.addData("Launcher RPM", "%2f", launcherPRM);
+            //telemetry.addData("LaunchAsst RPM", "%2f", launchAsstRPM);
+            /*//Intake
+            telemetry.addData("Actual Intake Velocity", "%2f", launcherSubsystem.getIntakePower());
+            telemetry.addData("Expected Intake Velocity", POWER_INTAKE); */
 
-                telemetry.addData("Pose", "%.0f, %.0f, %.1f", pinpoint.getPosX(DistanceUnit.MM),
+            telemetry.addData("Pose", "%.0f, %.0f, %.1f", pinpoint.getPosX(DistanceUnit.MM),
                     pinpoint.getPosY(DistanceUnit.MM), pinpoint.getPosition().getHeading(AngleUnit.DEGREES));
-                telemetry.addData("Aim error", "%.1f", aimError);
+            telemetry.addData("Aim error", "%.1f", aimError);
 
-                telemetry.addData("Aiming at", useFront ? "RED_FRONT" : "RED_BACK");
+            telemetry.addData("Aiming at", useFront ? "RED_FRONT" : "RED_BACK");
 
-                telemetry.update();
-                //panelsTelemetry.update();
+            telemetry.update();
 
-                //aprilTagWebcam.stop();
+            //panelsTelemetry.debug("Current: ", launcherSubsystem.getIntakeCurrent());
+            //panelsTelemetry.addData("Current", launcherSubsystem.getIntakeCurrent());
+            panelsTelemetry.update(telemetry);
+            //aprilTagWebcam.stop();
 
 
         }

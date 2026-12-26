@@ -11,6 +11,7 @@ package org.firstinspires.ftc.teamcode.subsystems;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
+import static org.firstinspires.ftc.teamcode.subsystems.Constants.*;
 
 public class TurretSubsystem {
 
@@ -19,7 +20,7 @@ public class TurretSubsystem {
 
     // MARK: - Constants
     // Servos are configured for 300 deg of travel, so position 0.0..1.0 => 0..300 deg.
-    public static final double SERVO_RANGE_DEGREES = 300.0;
+    public static final double SERVO_RANGE_DEGREES = 180.0; //was 300
     // Midpoint: 0.5 * 300 = 150 deg.
     public static final double CENTER_POSITION = 0.5;
 
@@ -51,7 +52,7 @@ public class TurretSubsystem {
     public void centerTurret() {
         // NOTE: If tuning shows the two servos don't physically align at 0.50/0.50, replace this with
         // per-servo center constants (e.g. CENTER_FRONT / CENTER_BACK) and set each servo separately.
-        turretPos = Constants.TurretMid;
+        turretPos = TurretMid;
         setTurretPosition(turretPos);
     }
 
@@ -68,16 +69,16 @@ public class TurretSubsystem {
      * @return LOCKED if within the deadband, AT_LIMIT if the turret is pinned at its travel edge, else TRACKING.
      */
     public AimStatus aimAtAngle(double errorDeg) {
-        if (Math.abs(errorDeg) <= Constants.aimDeadband) {
+        if (Math.abs(errorDeg) <= aimDeadband) {
             return AimStatus.LOCKED;
         }
         // Flip the sign of this term if the turret chases the wrong way.
-        turretPos -= Constants.turretAimKP * errorDeg;
+        turretPos -= turretAimKP * errorDeg;
         // Anti-windup: clamp the accumulator to the turret's travel range.
-        turretPos = Math.max(Constants.TurretMin, Math.min(Constants.TurretMax, turretPos));
+        turretPos = Math.max(TurretMin, Math.min(TurretMax, turretPos));
         setTurretPosition(turretPos);
 
-        boolean atLimit = (turretPos <= Constants.TurretMin || turretPos >= Constants.TurretMax);
+        boolean atLimit = (turretPos <= TurretMin || turretPos >= TurretMax);
         return atLimit ? AimStatus.AT_LIMIT : AimStatus.TRACKING;
     }
 

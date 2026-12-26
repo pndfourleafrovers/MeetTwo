@@ -137,17 +137,17 @@ public class PinpointDrive {
         lastErrorH = headingError;
 
         // PD output
-        double forward = (pForward * DRIVE_P) + (dForward * DRIVE_D);
-        double strafe  = (pStrafe * STRAFE_P) + (dStrafe * STRAFE_D);
-        double turn    = (pTurn * TURN_P) + (dTurn * TURN_D);
+        double forward = (pForward * AUTO_DRIVE_P) + (dForward * AUTO_DRIVE_D);
+        double strafe  = (pStrafe * AUTO_STRAFE_P) + (dStrafe * AUTO_STRAFE_D);
+        double turn    = (pTurn * AUTO_TURN_P) + (dTurn * AUTO_TURN_D);
 
         // Apply minimum power (friction feedforward)
-        if (Math.abs(forward) < MIN_POWER && Math.abs(forward) > 0.01)
-            forward = Math.signum(forward) * MIN_POWER;
-        if (Math.abs(strafe) < MIN_POWER && Math.abs(strafe) > 0.01)
-            strafe = Math.signum(strafe) * MIN_POWER;
-        if (Math.abs(turn) < MIN_POWER && Math.abs(turn) > 0.01)
-            turn = Math.signum(turn) * MIN_POWER;
+        if (Math.abs(forward) < AUTO_MIN_POWER && Math.abs(forward) > 0.01)
+            forward = Math.signum(forward) * AUTO_MIN_POWER;
+        if (Math.abs(strafe) < AUTO_MIN_POWER && Math.abs(strafe) > 0.01)
+            strafe = Math.signum(strafe) * AUTO_MIN_POWER;
+        if (Math.abs(turn) < AUTO_MIN_POWER && Math.abs(turn) > 0.01)
+            turn = Math.signum(turn) * AUTO_MIN_POWER;
 
         // Clamp to max speeds
         forward = Math.max(-maxDriveSpeed, Math.min(maxDriveSpeed, forward));

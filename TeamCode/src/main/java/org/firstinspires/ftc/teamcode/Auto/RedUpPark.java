@@ -13,7 +13,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.teamcode.subsystems.GoBildaPinpointDriver;
 //import org.firstinspires.ftc.teamcode.subsystems.LauncherSubsystem;
-import org.firstinspires.ftc.teamcode.subsystems.LauncherSubsystemRookieBot;
+import org.firstinspires.ftc.teamcode.subsystems.LauncherSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.PinpointDrive;
 import org.firstinspires.ftc.teamcode.subsystems.PoseStorage;
 
@@ -35,7 +35,7 @@ public class RedUpPark extends OpMode {
     public double lastY = 0;
     public double lastH = 0;
 
-    private LauncherSubsystemRookieBot launcherSubsystem;
+    private LauncherSubsystem launcherSubsystem;
 
     private enum AutoState {
         POWER_UP,
@@ -83,7 +83,7 @@ public class RedUpPark extends OpMode {
         autoState = AutoState.PARK;
         returnState = AutoState.PARK;
 
-        launcherSubsystem = new LauncherSubsystemRookieBot(hardwareMap);
+        launcherSubsystem = new LauncherSubsystem(hardwareMap);
     }
 
     @Override
@@ -137,9 +137,9 @@ public class RedUpPark extends OpMode {
                 break;
 
             case SHOOT_ALIGN:
-                if (autoDrive.runToPosition(curX,curY,curH, UP_SHOOT_X, UP_SHOOT_Y, UP_SHOOT_H, driveSpeedSlow, rotateSpeed)){
+                if (autoDrive.runToPosition(curX,curY,curH, UP_SHOOT_X, UP_SHOOT_Y, UP_SHOOT_H, SPEED_SLOW_DRIVE, SPEED_ROTATE)){
                     launcherSubsystem.setLauncherVelocity(LAUNCHER_TARGET_VELOCITY);
-                    launcherSubsystem.setIntakeVelocity(INTAKE_TARGET_VELOCITY);
+                    launcherSubsystem.setIntakePower(POWER_INTAKE);
                     autoState = AutoState.SHOOT;
                 }
                 checkStuck(AutoState.SHOOT);
@@ -153,7 +153,7 @@ public class RedUpPark extends OpMode {
                 break;
 
             case SHOT_COUNT:
-                if(feederTimer.seconds() > LIFT_TIME){
+                if(feederTimer.seconds() > timerLiftTime){
                     shotsToFire--;
 
                     if (shotsToFire > 0) {
@@ -161,7 +161,7 @@ public class RedUpPark extends OpMode {
                         autoState = AutoState.SHOOT;
                     } else {
                         autoDrive.stop();
-                        launcherSubsystem.setIntakeVelocity(0);
+                        launcherSubsystem.setIntakePower(0);
                         autoState = returnState;
                     }
                 }
@@ -170,7 +170,7 @@ public class RedUpPark extends OpMode {
                 //----------------------------MIDPOINT------------------
 
             case MIDPOINT:
-                if (autoDrive.runToPosition(curX, curY, curH, UP_MIDPOINT_X, UP_MIDPOINT_Y, UP_MIDPOINT_H, driveSpeedSlow, rotateSpeed)) {
+                if (autoDrive.runToPosition(curX, curY, curH, UP_MIDPOINT_X, UP_MIDPOINT_Y, UP_MIDPOINT_H, SPEED_SLOW_DRIVE, SPEED_ROTATE)) {
                     autoState = AutoState.PARK;
                 }
                 break;
@@ -184,7 +184,7 @@ public class RedUpPark extends OpMode {
 
                 //------------------------------END-------------------------
             case PARK:
-                if (autoDrive.runToPosition(curX, curY, curH, UP_PARK_X, UP_PARK_Y, UP_PARK_H, driveSpeedSlow, rotateSpeed)) {
+                if (autoDrive.runToPosition(curX, curY, curH, UP_PARK_X, UP_PARK_Y, UP_PARK_H, SPEED_SLOW_DRIVE, SPEED_ROTATE)) {
                     autoDrive.stop();
                     PoseStorage.currentX = curX;
                     PoseStorage.currentY = curY;

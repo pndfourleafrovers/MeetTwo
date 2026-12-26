@@ -1,38 +1,19 @@
 package org.firstinspires.ftc.teamcode.Auto;
 
-import static org.firstinspires.ftc.teamcode.subsystems.Constants.FlowerLeftUp;
-import static org.firstinspires.ftc.teamcode.subsystems.Constants.FlowerRightUp;
-import static org.firstinspires.ftc.teamcode.subsystems.Constants.VoltageWait;
+import static org.firstinspires.ftc.teamcode.subsystems.Constants.servoFlowerLeftUp;
+import static org.firstinspires.ftc.teamcode.subsystems.Constants.servoFlowerRightUp;
+import static org.firstinspires.ftc.teamcode.subsystems.Constants.timerVoltageWait;
 import static org.firstinspires.ftc.teamcode.subsystems.Constants.X_POD_OFFSET;
 import static org.firstinspires.ftc.teamcode.subsystems.Constants.Y_POD_OFFSET;
-import static org.firstinspires.ftc.teamcode.subsystems.Constants.waitTime;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.DOWN_PARK_H;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.DOWN_PARK_X;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.DOWN_PARK_Y;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.GARDEN_BACKUP_H;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.GARDEN_BACKUP_X;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.GARDEN_BACKUP_Y;
 import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.GARDEN_SHOOT_H;
 import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.GARDEN_SHOOT_X;
 import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.GARDEN_SHOOT_Y;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_GARDEN_H;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_GARDEN_X;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_GARDEN_Y;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_MIDPOINT_H;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_MIDPOINT_X;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_MIDPOINT_Y;
 import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_PARK_H;
 import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_PARK_X;
 import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_PARK_Y;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_SHOOT_H;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_SHOOT_X;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_SHOOT_Y;
 import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_START_H;
 import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_START_X;
 import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_START_Y;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_STRAFE_H;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_STRAFE_X;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_STRAFE_Y;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
@@ -42,7 +23,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.teamcode.subsystems.GoBildaPinpointDriver;
-import org.firstinspires.ftc.teamcode.subsystems.LauncherSubsystemRookieBot;
+import org.firstinspires.ftc.teamcode.subsystems.LauncherSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.PinpointDrive;
 import org.firstinspires.ftc.teamcode.subsystems.PoseStorage;
 
@@ -53,7 +34,7 @@ public class HighVoltageAuto extends OpMode {
 
     private PinpointDrive autoDrive;
     private GoBildaPinpointDriver pinpoint;
-    private LauncherSubsystemRookieBot launcher;
+    private LauncherSubsystem launcher;
 
     private final AutoStateMachine machine = new AutoStateMachine();
 
@@ -72,9 +53,9 @@ public class HighVoltageAuto extends OpMode {
                 AngleUnit.DEGREES, UP_START_H));
         pinpoint.update();
 
-        launcher = new LauncherSubsystemRookieBot(hardwareMap);
-        launcher.flowerLeftUp(FlowerLeftUp);
-        launcher.flowerRightUp(FlowerRightUp);
+        launcher = new LauncherSubsystem(hardwareMap);
+        launcher.flowerLeftUp(servoFlowerLeftUp);
+        launcher.flowerRightUp(servoFlowerRightUp);
 
         //used to add steps
         AutoStates s = new AutoStates(autoDrive, pinpoint, launcher);
@@ -86,7 +67,7 @@ public class HighVoltageAuto extends OpMode {
                 .add(s.sideFlower())
                 .add(s.intakeOff())
                 .add(s.driveTo("Flower Shoot", GARDEN_SHOOT_X, GARDEN_SHOOT_Y, GARDEN_SHOOT_H))
-                .add(s.pause(VoltageWait))
+                .add(s.pause(timerVoltageWait))
                 .add(s.shoot())
                // .add(s.garden())
                // .add(s.driveTo("Garden Backup",GARDEN_BACKUP_X, GARDEN_BACKUP_Y, GARDEN_BACKUP_H))

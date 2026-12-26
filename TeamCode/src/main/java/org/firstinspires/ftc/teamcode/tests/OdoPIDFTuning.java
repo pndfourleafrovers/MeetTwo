@@ -82,16 +82,16 @@ public class OdoPIDFTuning extends OpMode {
 
         if (currentMode == Mode.TUNING_DRIVE) {
             // Adjust DRIVE_P / DRIVE_D
-            if (gamepad1.dpad_up && !lastUp)    DRIVE_P += stepSizes[stepIndex];
-            if (gamepad1.dpad_down && !lastDown) DRIVE_P -= stepSizes[stepIndex];
-            if (gamepad1.dpad_right && !lastRight) DRIVE_D += stepSizes[stepIndex];
-            if (gamepad1.dpad_left && !lastLeft)   DRIVE_D -= stepSizes[stepIndex];
+            if (gamepad1.dpad_up && !lastUp)    AUTO_DRIVE_P += stepSizes[stepIndex];
+            if (gamepad1.dpad_down && !lastDown) AUTO_DRIVE_P -= stepSizes[stepIndex];
+            if (gamepad1.dpad_right && !lastRight) AUTO_DRIVE_D += stepSizes[stepIndex];
+            if (gamepad1.dpad_left && !lastLeft)   AUTO_DRIVE_D -= stepSizes[stepIndex];
         } else {
             // Adjust TURN_P / TURN_D
-            if (gamepad1.dpad_up && !lastUp)     TURN_P += stepSizes[stepIndex];
-            if (gamepad1.dpad_down && !lastDown) TURN_P -= stepSizes[stepIndex];
-            if (gamepad1.dpad_right && !lastRight) TURN_D += stepSizes[stepIndex];
-            if (gamepad1.dpad_left && !lastLeft)   TURN_D -= stepSizes[stepIndex];
+            if (gamepad1.dpad_up && !lastUp)     AUTO_TURN_P += stepSizes[stepIndex];
+            if (gamepad1.dpad_down && !lastDown) AUTO_TURN_P -= stepSizes[stepIndex];
+            if (gamepad1.dpad_right && !lastRight) AUTO_TURN_D += stepSizes[stepIndex];
+            if (gamepad1.dpad_left && !lastLeft)   AUTO_TURN_D -= stepSizes[stepIndex];
         }
         // Update latches
         lastUp = gamepad1.dpad_up; lastDown = gamepad1.dpad_down;
@@ -155,11 +155,11 @@ public class OdoPIDFTuning extends OpMode {
         telemetry.addLine("--------------------------");
 
         if (currentMode == Mode.TUNING_DRIVE) {
-            telemetry.addData("DRIVE P", "%.5f", DRIVE_P);
-            telemetry.addData("DRIVE D", "%.5f", DRIVE_D);
+            telemetry.addData("DRIVE P", "%.5f", AUTO_DRIVE_P);
+            telemetry.addData("DRIVE D", "%.5f", AUTO_DRIVE_D);
         } else {
-            telemetry.addData("TURN P", "%.5f", TURN_P);
-            telemetry.addData("TURN D", "%.5f", TURN_D);
+            telemetry.addData("TURN P", "%.5f", AUTO_TURN_P);
+            telemetry.addData("TURN D", "%.5f", AUTO_TURN_D);
         }
 
         telemetry.addLine("--------------------------");

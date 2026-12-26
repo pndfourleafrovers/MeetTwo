@@ -5,14 +5,13 @@ import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.*;
 import org.firstinspires.ftc.teamcode.subsystems.PoseStorage;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.teamcode.subsystems.GoBildaPinpointDriver;
-import org.firstinspires.ftc.teamcode.subsystems.LauncherSubsystemRookieBot;
+import org.firstinspires.ftc.teamcode.subsystems.LauncherSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.PinpointDrive;
 
 @Autonomous(name = "Up Garden")
@@ -20,7 +19,7 @@ public class UpGarden extends OpMode {
 
     private PinpointDrive autoDrive;
     private GoBildaPinpointDriver pinpoint;
-    private LauncherSubsystemRookieBot launcher;
+    private LauncherSubsystem launcher;
 
     private final AutoStateMachine machine = new AutoStateMachine();
 
@@ -39,9 +38,9 @@ public class UpGarden extends OpMode {
                 AngleUnit.DEGREES, UP_START_H));
         pinpoint.update();
 
-        launcher = new LauncherSubsystemRookieBot(hardwareMap);
-        launcher.flowerLeftUp(FlowerLeftUp);
-        launcher.flowerRightUp(FlowerRightUp);
+        launcher = new LauncherSubsystem(hardwareMap);
+        launcher.flowerLeftUp(servoFlowerLeftUp);
+        launcher.flowerRightUp(servoFlowerRightUp);
 
         //used to add steps
         AutoStates s = new AutoStates(autoDrive, pinpoint, launcher);

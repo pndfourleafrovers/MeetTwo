@@ -289,12 +289,12 @@ public class pid_tuner extends OpMode {
     }
 
     private void updateDrivePIDValues() {
-       DRIVE_P = currentDriveP;
-        DRIVE_D = currentDriveD;
-        STRAFE_P = currentStrafeP;
-       STRAFE_D = currentStrafeD;
-        TURN_P = currentTurnP;
-        TURN_D = currentTurnD;
+       AUTO_DRIVE_P = currentDriveP;
+        AUTO_DRIVE_D = currentDriveD;
+        AUTO_STRAFE_P = currentStrafeP;
+       AUTO_STRAFE_D = currentStrafeD;
+        AUTO_TURN_P = currentTurnP;
+        AUTO_TURN_D = currentTurnD;
     }
 
     private void startTest(double curX, double curY, double curH) {

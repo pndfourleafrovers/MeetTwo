@@ -46,7 +46,7 @@ public class DrivetrainSubsystem {
         }
 
         // 3. Completion Check
-        if (Math.abs(error) < TOLERANCE_DEGREES) {
+        if (Math.abs(error) < AUTO_TOLERANCE_DEGREES) {
             setMotorPower(0, 0, 0, 0); // Stop motors
             return true; // Turn complete
         }
@@ -58,8 +58,8 @@ public class DrivetrainSubsystem {
         turnPower = Math.min(speed, Math.max(-speed, turnPower));
 
         // Apply minimum power (prevents stalling when close to target)
-        if (Math.abs(turnPower) < MIN_POWER) {
-            turnPower = (turnPower > 0) ? MIN_POWER : -MIN_POWER;
+        if (Math.abs(turnPower) < AUTO_MIN_POWER) {
+            turnPower = (turnPower > 0) ? AUTO_MIN_POWER : -AUTO_MIN_POWER;
         }
 
         // 5. Apply Power for Rotation
@@ -84,7 +84,7 @@ public class DrivetrainSubsystem {
         double error = targetPosX - currentPosX;
 
         // 2. Completion Check
-        if (Math.abs(error) < TOLERANCE_MM) {
+        if (Math.abs(error) < AUTO_TOLERANCE_MM) {
             setMotorPower(0, 0, 0, 0); // Stop motors
             return true; // Drive complete
         }
@@ -96,8 +96,8 @@ public class DrivetrainSubsystem {
         drivePower = Math.min(speed, Math.max(-speed, drivePower));
 
         // Apply minimum power (prevents stalling when close to target)
-        if (Math.abs(drivePower) < MIN_POWER) {
-            drivePower = (drivePower > 0) ? MIN_POWER : -MIN_POWER;
+        if (Math.abs(drivePower) < AUTO_MIN_POWER) {
+            drivePower = (drivePower > 0) ? AUTO_MIN_POWER : -AUTO_MIN_POWER;
         }
 
         // 4. Apply Power for Forward/Backward Drive
@@ -122,7 +122,7 @@ public class DrivetrainSubsystem {
         double error = targetPosY - currentPosY;
 
         // 2. Completion Check
-        if (Math.abs(error) < TOLERANCE_MM) {
+        if (Math.abs(error) < AUTO_TOLERANCE_MM) {
             setMotorPower(0, 0, 0, 0); // Stop motors
             return true; // Drive complete
         }
@@ -132,8 +132,8 @@ public class DrivetrainSubsystem {
 
         // Apply speed limit and minimum power (same as before)
         drivePower = Math.min(speed, Math.max(-speed, drivePower));
-        if (Math.abs(drivePower) < MIN_POWER) {
-            drivePower = (drivePower > 0) ? MIN_POWER : -MIN_POWER;
+        if (Math.abs(drivePower) < AUTO_MIN_POWER) {
+            drivePower = (drivePower > 0) ? AUTO_MIN_POWER : -AUTO_MIN_POWER;
         }
 
         // 4. Apply Power for Strafing (Y-axis Movement)
