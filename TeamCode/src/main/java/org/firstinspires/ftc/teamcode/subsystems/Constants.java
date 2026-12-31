@@ -52,7 +52,7 @@ public class Constants {
 
     //Intake and transfer
     public static double POWER_INTAKE = 1.0;
-    public static double POWER_TRANSFER = 0.8;
+    public static double POWER_TRANSFER = 1.0;
     public static double POWER_OUTTAKE = -0.25;
 
     //drive speed

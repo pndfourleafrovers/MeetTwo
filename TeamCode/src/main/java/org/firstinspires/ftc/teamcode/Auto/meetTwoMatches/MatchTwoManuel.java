@@ -1,39 +1,43 @@
-package org.firstinspires.ftc.teamcode.Auto;
+package org.firstinspires.ftc.teamcode.Auto.meetTwoMatches;
 
 import static org.firstinspires.ftc.teamcode.subsystems.Constants.servoFlowerLeftUp;
 import static org.firstinspires.ftc.teamcode.subsystems.Constants.servoFlowerRightUp;
 import static org.firstinspires.ftc.teamcode.subsystems.Constants.X_POD_OFFSET;
 import static org.firstinspires.ftc.teamcode.subsystems.Constants.Y_POD_OFFSET;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.DOWN_PARK_H;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.DOWN_PARK_X;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.DOWN_PARK_Y;
+import static org.firstinspires.ftc.teamcode.subsystems.Constants.waitTime;
 import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.DOWN_SHOOT_H;
 import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.DOWN_SHOOT_X;
 import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.DOWN_SHOOT_Y;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.DOWN_START_H;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.DOWN_START_X;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.DOWN_START_Y;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_MIDPOINT_H;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_MIDPOINT_X;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_MIDPOINT_Y;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_SHOOT_H;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_SHOOT_X;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_SHOOT_Y;
+import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_GARDEN_H;
+import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_GARDEN_X;
+import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_GARDEN_Y;
+import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_PARK_H;
+import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_PARK_X;
+import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_PARK_Y;
+import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_START_H;
+import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_START_X;
+import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_START_Y;
+import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_STRAFE_H;
+import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_STRAFE_X;
+import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_STRAFE_Y;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
+import org.firstinspires.ftc.teamcode.Auto.AutoStateMachine;
+import org.firstinspires.ftc.teamcode.Auto.AutoStates;
 import org.firstinspires.ftc.teamcode.subsystems.GoBildaPinpointDriver;
 import org.firstinspires.ftc.teamcode.subsystems.LauncherSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.PinpointDrive;
 import org.firstinspires.ftc.teamcode.subsystems.PoseStorage;
 
-@Autonomous(name = "Match 5 Turbo Down")
-
-public class MatchFiveTB extends OpMode {
+@Autonomous(name = "Match 2 Manuel Up")
+@Disabled
+public class MatchTwoManuel extends OpMode {
 
     private PinpointDrive autoDrive;
     private GoBildaPinpointDriver pinpoint;
@@ -52,8 +56,8 @@ public class MatchFiveTB extends OpMode {
         pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.REVERSED,
                 GoBildaPinpointDriver.EncoderDirection.REVERSED);
         pinpoint.recalibrateIMU();
-        pinpoint.setPosition(new Pose2D(DistanceUnit.MM, DOWN_START_X, DOWN_START_Y,
-                AngleUnit.DEGREES, DOWN_START_H));
+        pinpoint.setPosition(new Pose2D(DistanceUnit.MM, UP_START_X, UP_START_Y,
+                AngleUnit.DEGREES, UP_START_H));
         pinpoint.update();
 
         launcher = new LauncherSubsystem(hardwareMap);
@@ -66,14 +70,28 @@ public class MatchFiveTB extends OpMode {
         //add steps below machine
         machine
                 .add(s.launcherOn())
-                .add(s.driveTo("Midpoint", 1641, 16, 0))
-                .add(s.driveTo("Shoot Lineup",UP_SHOOT_X, UP_SHOOT_Y,UP_SHOOT_H))
                 .add(s.shoot())
-                .add(s.sideFlower())
-                .add(s.driveTo("Midpoint", UP_MIDPOINT_X, UP_MIDPOINT_Y, UP_MIDPOINT_H))
-                .add(s.driveTo("Shoot Down",DOWN_SHOOT_X, DOWN_SHOOT_Y, DOWN_SHOOT_H ))
+
+                .add(s.driveTo("Strafe", UP_STRAFE_X, UP_STRAFE_Y, UP_STRAFE_H))
+                .add(s.intakeOn())
+                .add(s.transferOn())
+                .add(s.driveToSlow("Garden", UP_GARDEN_X, UP_GARDEN_Y, UP_GARDEN_H))
+                .add(s.pause(waitTime))
+                .add(s.driveTo("Back Up", UP_STRAFE_X, UP_STRAFE_Y, UP_STRAFE_H))
+
+                .add(s.driveTo("Midpoint", UP_PARK_X, UP_PARK_Y, UP_PARK_H))
+                .add(s.intakeOff())
+                .add(s.transferOff())
+
+                .add(s.driveTo("Shoot Position", DOWN_SHOOT_X, DOWN_SHOOT_Y, DOWN_SHOOT_H))
+                .add(s.transferOn())
+                .add(s.shoot())
                 .add(s.downFlower())
-                .add(s.driveTo("Park", DOWN_PARK_X, DOWN_PARK_Y, DOWN_PARK_H))
+                .add(s.driveTo("Shoot lineup", DOWN_SHOOT_X, DOWN_SHOOT_Y, DOWN_SHOOT_H))
+                .add(s.shoot())
+                .add(s.driveTo("Midpoint Park", 2486, 303, 180))
+
+                .add(s.driveTo("Park", UP_PARK_X, UP_PARK_Y, UP_PARK_H))
                 .add(s.savePoseAndStop());
     }
 

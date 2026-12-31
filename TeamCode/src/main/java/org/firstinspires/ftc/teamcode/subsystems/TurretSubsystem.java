@@ -20,7 +20,7 @@ public class TurretSubsystem {
 
     // MARK: - Constants
     // Servos are configured for 300 deg of travel, so position 0.0..1.0 => 0..300 deg.
-    public static final double SERVO_RANGE_DEGREES = 180.0; //was 300
+    public static final double SERVO_RANGE_DEGREES = 300.0; //was 180, 300
     // Midpoint: 0.5 * 300 = 150 deg.
     public static final double CENTER_POSITION = 0.5;
 
@@ -57,7 +57,7 @@ public class TurretSubsystem {
     }
 
     /**
-     * Closed-loop aim step: nudges the turret to drive a camera angle error toward zero.
+     * Closed-loop aim step: nudges the turret to drive a CAMERA ANGLE error toward zero.
      * Call this repeatedly (once per loop) while a target is visible. Because the camera is mounted on
      * the turret, nulling the error self-corrects without needing the servo-to-turret gear ratio.
      *
@@ -73,7 +73,7 @@ public class TurretSubsystem {
             return AimStatus.LOCKED;
         }
         // Flip the sign of this term if the turret chases the wrong way.
-        turretPos -= turretAimKP * errorDeg;
+        turretPos = TurretMid * (errorDeg/SERVO_RANGE_DEGREES);
         // Anti-windup: clamp the accumulator to the turret's travel range.
         turretPos = Math.max(TurretMin, Math.min(TurretMax, turretPos));
         setTurretPosition(turretPos);

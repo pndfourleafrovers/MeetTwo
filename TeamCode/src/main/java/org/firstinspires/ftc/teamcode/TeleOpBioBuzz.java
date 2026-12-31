@@ -1,6 +1,8 @@
 
 package org.firstinspires.ftc.teamcode;
 
+import static com.qualcomm.hardware.gobilda.GoBildaPinpointDriver.Register.X_POSITION;
+import static com.qualcomm.hardware.gobilda.GoBildaPinpointDriver.Register.Y_POSITION;
 import static org.firstinspires.ftc.teamcode.subsystems.Constants.*;
 import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.*;
 //import com.bylazar.configurables.annotations.Configurable;
@@ -11,7 +13,6 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-//import org.firstinspires.ftc.teamcode.subsystems.AprilTagWebcam;
 import org.firstinspires.ftc.teamcode.subsystems.DrivetrainSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.TurretSubsystem;
 //import org.firstinspires.ftc.teamcode.subsystems.LauncherSubsystem;
@@ -45,21 +46,8 @@ public class TeleOpBioBuzz extends LinearOpMode {
     private boolean manualPowerOverride = true;
     private double autoLaunchPower = LAUNCH_INIT;
     private boolean flowerArm = false;
-
-
-    private int burstShotsRemaining = 0;
-    private ElapsedTime burstLaunchTimer = new ElapsedTime();
-    private ElapsedTime burstFeederTimer = new ElapsedTime();
-    private ElapsedTime hatchTimer = new ElapsedTime();
-    private boolean burstFeeding = false;
-
+    private boolean turretLock = false;
     private boolean transferToggle = true;
-
-    private double[] bearingHistory = new double[5];
-    private int bearingIndex = 0;
-
-    private double[] veloHistory = new double[5];
-    private int veloIndex = 0;
 
 
     @Override
@@ -71,10 +59,6 @@ public class TeleOpBioBuzz extends LinearOpMode {
         launcherSubsystem.flowerLeftUp(servoFlowerLeftUp);
         launcherSubsystem.flowerRightUp(servoFlowerRightUp);
 
-
-        //aprilTagWebcam = new AprilTagWebcam();
-        //aprilTagWebcam.init(hardwareMap, telemetry);
-
         //Start Encoder
         //Drive
         drivetrain.stopAndResetEncoders();
@@ -83,7 +67,6 @@ public class TeleOpBioBuzz extends LinearOpMode {
         telemetry.addData("Status", "Initialized");
         telemetry.update();
         //panelsTelemetry.update();
-        //for (int i = 0; i < veloHistory.length; i++) veloHistory[i] = nearestBase * 30.48;
 
         //odometry setup
         GoBildaPinpointDriver pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "Pinpoint");
@@ -97,7 +80,6 @@ public class TeleOpBioBuzz extends LinearOpMode {
         panelsTelemetry = PanelsTelemetry.INSTANCE.getTelemetry();
 
         waitForStart();
-        // launcherSubsystemRookieBot.setHatchVelocity(0);
         turretSubsystem.centerTurret();
 
 
@@ -112,66 +94,6 @@ public class TeleOpBioBuzz extends LinearOpMode {
             double lateral = gamepad1.left_stick_x;
             double yaw = -gamepad1.right_stick_x;
 
-            //AutoAim
-            //update odometry location
-            // aprilTagWebcam.update();
-            //AprilTagDetection targetTag = aprilTagWebcam.getTagBySpecificId(20); //blue = 20,red = 24
-
-
-            //------------------Aims when left bumper is pressed down--------------
-            /*if (gamepad1.left_bumper) {
-                if (targetTag != null && targetTag.ftcPose != null) {
-                    bearingHistory[bearingIndex] = targetTag.ftcPose.bearing;
-                    bearingIndex = (bearingIndex + 1) % 5;
-
-                    double smoothedBearing = 0;
-                    for (int i = 0; i < 5; i++) {
-                        smoothedBearing += bearingHistory[i];
-                    }
-                    smoothedBearing /= 5;
-
-
-                    double bearingError = smoothedBearing - blueBearingOffset;
-
-                    if (Math.abs(bearingError) < aimDeadband) {
-                        yaw = 0;
-                    } else {
-                        yaw = aimKP * bearingError;
-                        if (Math.abs(yaw) < aimMinPower) {
-                            yaw = Math.signum(yaw) * aimMinPower;
-                        }
-                    }
-
-                    telemetry.addData("Locked", "ID: %d, Bearing Error: %.2f",
-                            targetTag.id, bearingError);
-
-                } else {
-                    telemetry.addData("Not Locked", "Searching for Blue Goal");
-                }
-            }
-
-           */
-            //Tuning Bearing
-            /*
-            if (gamepad1.dpadRightWasPressed()) {
-                bearingOffset += 0.05;}
-
-            if (gamepad1.dpadLeftWasPressed())  {
-               bearingOffset -= 0.05;
-            }
-*/
-            /*
-            //If tuning does not work, activate this code and comment the code out above.
-                        if (gamepad1.dpad_right) {
-                bearingOffset += 0.05;
-            }
-
-            if (gamepad1.dpad_left)  {
-            if (gamepad1.dpad_left)  {
-                bearingOffset -= 0.05;
-            }
-             */
-
             // Combine the joystick requests for each axis-motion to determine each wheel's power.
             // Set up a variable for each drive wheel to save the power level for telemetry.
             //New code for adding vectors
@@ -179,41 +101,6 @@ public class TeleOpBioBuzz extends LinearOpMode {
             double forward = -axial;
             double strafe = -lateral;
             double turn = yaw;
-
-
-            //odometry based aim
-            pinpoint.update();   // every loop, even when not aiming
-
-            double robotX = pinpoint.getPosX(DistanceUnit.MM);
-            boolean useFront = robotX < AIM_SPLIT_X;
-
-            double targetX = useFront ? RED_HIVE_FRONT_X : RED_HIVE_BACK_X;
-            double targetY = useFront ? RED_HIVE_FRONT_Y : RED_HIVE_BACK_Y;
-
-            double dx = targetX - robotX;
-            double dy = targetY - pinpoint.getPosY(DistanceUnit.MM);
-
-
-            double targetHeading = Math.toDegrees(Math.atan2(dy, dx)) + AIM_ODO_OFFSET;
-
-            double aimError = targetHeading - pinpoint.getPosition().getHeading(AngleUnit.DEGREES);
-            while (aimError > 180) aimError -= 360;
-            while (aimError <= -180) aimError += 360;
-
-            turretSubsystem.aimAtAngle(aimError);
-
-
-/*
-            if (gamepad1.right_bumper) {
-                if (Math.abs(aimError) <= AIM_ODO_TOLERANCE) {
-                    turretSubsystem.aimAtAngle(aimError);
-                } else {
-                    turretSubsystem.centerTurret();
-                }
-            }
-*/
-
-
 
 
             double maxDriveSpeed = 1.0;
@@ -241,6 +128,8 @@ public class TeleOpBioBuzz extends LinearOpMode {
             leftBackPower /= max;
             rightBackPower /= max;
 
+            drivetrain.setMotorPower(leftFrontPower * powerMultiplier, rightFrontPower * powerMultiplier, leftBackPower * powerMultiplier, rightBackPower * powerMultiplier);
+
             if (gamepad1.left_bumper) {
                 if (!slowMode) {
                     slowMode = true;
@@ -253,6 +142,34 @@ public class TeleOpBioBuzz extends LinearOpMode {
                 }
             }
 
+            //odometry based aim
+            pinpoint.update();   // every loop, even when not aiming
+
+            double robotX = pinpoint.getPosX(DistanceUnit.MM);
+            boolean useFront = robotX < AIM_SPLIT_X;
+
+            double targetX = useFront ? RED_HIVE_FRONT_X : RED_HIVE_BACK_X;
+            double targetY = useFront ? RED_HIVE_FRONT_Y : RED_HIVE_BACK_Y;
+
+            double dx = targetX - robotX;
+            double dy = targetY - pinpoint.getPosY(DistanceUnit.MM);
+
+
+            double targetHeading = Math.toDegrees(Math.atan2(dy, dx)) + AIM_ODO_OFFSET;
+
+            double aimError = targetHeading - pinpoint.getPosition().getHeading(AngleUnit.DEGREES);
+            while (aimError > 180) aimError -= 360;
+            while (aimError <= -180) aimError += 360;
+
+            turretSubsystem.aimAtAngle(aimError);
+
+
+        /*
+            if (gamepad1.rightBumperWasPressed()) {
+                turretSubsystem.aimAtAngle(turretLock ? aimError : TurretMid);
+                turretLock = !turretLock;
+            }
+        */
 
             if (gamepad1.xWasPressed()) {
                 launcherSubsystem.flowerLeftDown(flowerArm ? servoFlowerLeftUp : servoFlowerLeftDown);
@@ -260,7 +177,25 @@ public class TeleOpBioBuzz extends LinearOpMode {
                 flowerArm = !flowerArm;
             }
 
-            drivetrain.setMotorPower(leftFrontPower * powerMultiplier, rightFrontPower * powerMultiplier, leftBackPower * powerMultiplier, rightBackPower * powerMultiplier);
+
+            /*
+            dpadUp = "+x" = 3207, h = 0;
+            dpadDown = x = 0, h = 0;
+            dpadLeft = "+y" = 1651, h = 0;
+            dpadRight = "-y" = -1651, h = 0;
+             */
+            //fix code below
+            /*
+            if (gamepad1.dpad_up) {
+                pinpoint.setPosition(3207, Y_POSITION, 0);
+            } else if (gamepad1.dpad_down) {
+                pinpoint.setPosition(0, Y_POSITION, 0);
+            } else if (gamepad1.dpad_left) {
+                pinpoint.setPosition(X_POSITION, 1651, 0);
+            } else if (gamepad1.dpad_right) {
+                pinpoint.setPosition(X_POSITION, -1651, 0);
+        }
+            */
 
             if (gamepad1.right_trigger > 0) {
                 launcherSubsystem.setIntakePower(POWER_INTAKE);
@@ -283,51 +218,6 @@ public class TeleOpBioBuzz extends LinearOpMode {
                 launcherSubsystem.hatchClosed();
             }
 
-
-/*
-
-            double distanceFeet = -1;
-
-            if (gamepad2.left_trigger > 0) {
-                launcherSubsystemRookieBot.setLauncherVelocity(LAUNCHER_TARGET_VELOCITY);
-            } else {
-                launcherSubsystemRookieBot.setLauncherVelocity(0);
-            }
-
-          /*  if (gamepad2.left_trigger > 0 && burstShotsRemaining == 0) {
-                //looks for april tag, smooths range reading, converts to feet
-                if (targetTag != null && targetTag.ftcPose != null) {
-                    veloHistory[veloIndex] = targetTag.ftcPose.range;
-                    veloIndex = (veloIndex + 1) % 5;
-                    double smoothedRange = 0;
-                    for (int i = 0; i < 5; i++) smoothedRange += veloHistory[i];
-                    smoothedRange /= 5;
-                    distanceFeet = smoothedRange / 30.48;
-                }
-                //If distance - finds percentage of distance and then scales the power by adding to close(base)
-                autoLaunchPower = (!manualPowerOverride && distanceFeet >= 0) ? TELE_CLOSE_LAUNCH + (distanceFeet - nearestBase) / (farthestBase - nearestBase) * (FAR_LAUNCH_POWER - TELE_CLOSE_LAUNCH) : LaunchPower;
-*/
-
-                /*if (!manualPowerOverride && distanceFeet >= 0) {
-                    double t = Math.sqrt((distanceFeet - nearestBase) / (farthestBase - nearestBase));
-                    autoLaunchPower = TELE_CLOSE_LAUNCH + t * (FAR_LAUNCH_POWER - TELE_CLOSE_LAUNCH);
-                } else {
-                    autoLaunchPower = LaunchPower;
-                }
-                 */
-
-
-            //compares calculated power with max power. sets to lower number
-
-
-            //  double t = Math.sqrt((distanceFeet - nearestBase) / (farthestBase - nearestBase));
-            //  autoLaunchPower = TELE_CLOSE_LAUNCH + t * (FAR_LAUNCH_POWER - TELE_CLOSE_LAUNCH);
-
-           /* } else {
-                if (burstShotsRemaining == 0) {
-                    launcherSubsystemRookieBot.setLauncherVelocity(0);
-                }
-            } */
 
             if (gamepad2.left_trigger > 0) {
                 launcherSubsystem.setLauncherVelocity(LAUNCH_INIT);
@@ -372,9 +262,7 @@ public class TeleOpBioBuzz extends LinearOpMode {
 
 
             //RPM
-            //Drive
             //telemetry.addData("-----RPM----", "");
-            //Launcher
             //telemetry.addData("Launcher RPM", "%2f", launcherPRM);
             //telemetry.addData("LaunchAsst RPM", "%2f", launchAsstRPM);
             /*//Intake
@@ -392,7 +280,6 @@ public class TeleOpBioBuzz extends LinearOpMode {
             //panelsTelemetry.debug("Current: ", launcherSubsystem.getIntakeCurrent());
             //panelsTelemetry.addData("Current", launcherSubsystem.getIntakeCurrent());
             panelsTelemetry.update(telemetry);
-            //aprilTagWebcam.stop();
 
 
         }

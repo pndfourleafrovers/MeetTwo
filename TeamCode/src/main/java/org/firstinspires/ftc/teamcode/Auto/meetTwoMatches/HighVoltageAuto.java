@@ -1,24 +1,19 @@
-package org.firstinspires.ftc.teamcode.Auto;
+package org.firstinspires.ftc.teamcode.Auto.meetTwoMatches;
 
 import static org.firstinspires.ftc.teamcode.subsystems.Constants.servoFlowerLeftUp;
 import static org.firstinspires.ftc.teamcode.subsystems.Constants.servoFlowerRightUp;
+import static org.firstinspires.ftc.teamcode.subsystems.Constants.timerVoltageWait;
 import static org.firstinspires.ftc.teamcode.subsystems.Constants.X_POD_OFFSET;
 import static org.firstinspires.ftc.teamcode.subsystems.Constants.Y_POD_OFFSET;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.DOWN_PARK_H;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.DOWN_PARK_X;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.DOWN_PARK_Y;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.DOWN_SHOOT_H;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.DOWN_SHOOT_X;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.DOWN_SHOOT_Y;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.DOWN_START_H;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.DOWN_START_X;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.DOWN_START_Y;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_MIDPOINT_H;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_MIDPOINT_X;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_MIDPOINT_Y;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_SHOOT_H;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_SHOOT_X;
-import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_SHOOT_Y;
+import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.GARDEN_SHOOT_H;
+import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.GARDEN_SHOOT_X;
+import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.GARDEN_SHOOT_Y;
+import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_PARK_H;
+import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_PARK_X;
+import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_PARK_Y;
+import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_START_H;
+import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_START_X;
+import static org.firstinspires.ftc.teamcode.subsystems.Coordinates.UP_START_Y;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
@@ -27,15 +22,17 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
+import org.firstinspires.ftc.teamcode.Auto.AutoStateMachine;
+import org.firstinspires.ftc.teamcode.Auto.AutoStates;
 import org.firstinspires.ftc.teamcode.subsystems.GoBildaPinpointDriver;
 import org.firstinspires.ftc.teamcode.subsystems.LauncherSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.PinpointDrive;
 import org.firstinspires.ftc.teamcode.subsystems.PoseStorage;
 
-@Autonomous(name = "PARK DOWN MATCH")
+@Autonomous(name = "High Voltage Auto")
 @Disabled
 
-public class ParkUpMatch extends OpMode {
+public class HighVoltageAuto extends OpMode {
 
     private PinpointDrive autoDrive;
     private GoBildaPinpointDriver pinpoint;
@@ -54,8 +51,8 @@ public class ParkUpMatch extends OpMode {
         pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.REVERSED,
                 GoBildaPinpointDriver.EncoderDirection.REVERSED);
         pinpoint.recalibrateIMU();
-        pinpoint.setPosition(new Pose2D(DistanceUnit.MM, DOWN_START_X, DOWN_START_Y,
-                AngleUnit.DEGREES, DOWN_START_H));
+        pinpoint.setPosition(new Pose2D(DistanceUnit.MM, UP_START_X, UP_START_Y,
+                AngleUnit.DEGREES, UP_START_H));
         pinpoint.update();
 
         launcher = new LauncherSubsystem(hardwareMap);
@@ -68,19 +65,20 @@ public class ParkUpMatch extends OpMode {
         //add steps below machine
         machine
                 .add(s.launcherOn())
-                .add(s.driveTo("Under", UP_SHOOT_X, UP_SHOOT_Y, 180))
-                .add(s.driveTo("Line Up", UP_SHOOT_X, UP_SHOOT_Y, UP_SHOOT_H))
                 .add(s.shoot())
                 .add(s.sideFlower())
-                .add(s.driveTo("Midpoint", UP_MIDPOINT_X, UP_MIDPOINT_Y, UP_MIDPOINT_H))
                 .add(s.intakeOff())
-                .add(s.driveTo("Down Shoot", DOWN_SHOOT_X, DOWN_SHOOT_Y, DOWN_SHOOT_H))
+                .add(s.driveTo("Flower Shoot", GARDEN_SHOOT_X, GARDEN_SHOOT_Y, GARDEN_SHOOT_H))
+                .add(s.pause(timerVoltageWait))
                 .add(s.shoot())
-                .add(s.intakeOff())
-                .add(s.driveTo("Park", DOWN_PARK_X, DOWN_PARK_Y, DOWN_PARK_H))
+               // .add(s.garden())
+               // .add(s.driveTo("Garden Backup",GARDEN_BACKUP_X, GARDEN_BACKUP_Y, GARDEN_BACKUP_H))
+               // .add(s.driveTo("Garden Shoot", GARDEN_SHOOT_X, GARDEN_SHOOT_Y, GARDEN_SHOOT_H))
+                //.add(s.shoot())
+                .add(s.driveTo("Park", UP_PARK_X, UP_PARK_Y,UP_PARK_H))
                 .add(s.savePoseAndStop());
     }
-
+//16 seconds
     @Override
     public void init_loop() {
         pinpoint.update();

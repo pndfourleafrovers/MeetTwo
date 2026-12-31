@@ -48,14 +48,14 @@ public class AutoStates {
     public State intakeOn()    { return action("Intake ON",  () -> launcher.setIntakePower(POWER_INTAKE));}
     public State intakeOff()   { return action("Intake OFF", () -> launcher.setIntakePower(0));}
     
-    public State flowerUp() {
+    public State flowerArmUp() {
         return action("Flower Up", () -> {
             launcher.flowerLeftUp(servoFlowerLeftUp);
             launcher.flowerRightUp(servoFlowerRightUp);
         });
     }
 
-    public State flowerDown() {
+    public State flowerArmDown() {
         return action("Flower Down", () -> {
             launcher.flowerLeftDown(servoFlowerLeftDown);
             launcher.flowerRightDown(servoFlowerRightDown);
@@ -215,8 +215,7 @@ public State shoot() {
                         .add(intakeOn())
                         .add(transferOn())
                         .add(driveTo("Garden", UP_GARDEN_X, UP_GARDEN_Y, UP_GARDEN_H))
-                        .add(pause(waitTime))
-                        .add(intakeOff());
+                        .add(pause(waitTime));
 
             }
 
@@ -234,13 +233,13 @@ public State downFlower(){
             @Override public void start(){
                 machine
                         .add(driveTo("Down Flower Line-Up", FLOWER_LINEUP_DOWN_X, FLOWER_LINEUP_DOWN_Y, FLOWER_LINEUP_DOWN_H))
-                        .add(flowerDown())
+                        .add(flowerArmDown())
                         .add(intakeOn())
                         .add(transferOn())
                         .add(driveTo("Down Flower Pick-up", FLOWER_DOWN_X, FLOWER_DOWN_Y,FLOWER_DOWN_H))
                         .add(pause(waitTime))
                         .add(driveTo("Backup", FLOWER_LINEUP_DOWN_X, FLOWER_LINEUP_DOWN_Y,FLOWER_LINEUP_DOWN_H))
-                        .add(flowerUp());
+                        .add(flowerArmUp());
 
             }
 
@@ -258,13 +257,13 @@ public State downFlower(){
             @Override public void start(){
                 machine
                         .add(driveTo("Side Flower Line-Up", FLOWER_LINEUP_SIDE_X, FLOWER_LINEUP_SIDE_Y, FLOWER_LINEUP_SIDE_H))
-                        .add(flowerDown())
+                        .add(flowerArmDown())
                         .add(intakeOn())
                         .add(transferOn())
                         .add(driveTo("Side Flower Pick-up", FLOWER_SIDE_X, FLOWER_SIDE_Y,FLOWER_SIDE_H))
                         .add(pause(.5))
                         .add(driveTo("Backup", FLOWER_LINEUP_SIDE_X, FLOWER_LINEUP_SIDE_Y,FLOWER_LINEUP_SIDE_H))
-                        .add(flowerUp());
+                        .add(flowerArmUp());
             }
 
             @Override public boolean run() {
